@@ -18,7 +18,7 @@ troca('const VERSAO=0;', f'const VERSAO={v};')
 troca('<script>\n{', '<script src="sons.js"></script>\n<script>\n{')
 sons = sorted(x for x in os.listdir(os.path.join(f, 'sons')) if x.endswith('.mp3'))
 s = 'const SONS={' + ','.join(f'{x[:-4]}:"{base64.b64encode(open(os.path.join(f, "sons", x), "rb").read()).decode()}"' for x in sons) + '};'
-arq = {'index.html': h.encode(), 'missao.js': open(os.path.join(f, 'missao.js'), 'rb').read(), 'sons.js': s.encode(), 'baloo.woff2': open(os.path.join(f, 'baloo.woff2'), 'rb').read()}
+arq = {'index.html': h.encode(), 'missao.js': open(os.path.join(f, 'missao.js'), 'rb').read(), 'macieira.js': open(os.path.join(f, 'macieira.js'), 'rb').read(), 'sons.js': s.encode(), 'baloo.woff2': open(os.path.join(f, 'baloo.woff2'), 'rb').read()}
 for n, b in arq.items(): open(os.path.join(j, n), 'wb').write(b)
 open(lista, 'w').write(f'versao {v}\napp {APP_MINIMO}\n' + ''.join(f'{n} {hashlib.sha256(b).hexdigest()}\n' for n, b in arq.items()))
 print(open(lista).read())
