@@ -27,6 +27,7 @@ body{background:var(--wall);color:var(--line);font:800 22px/1 "Baloo 2","Trebuch
 #cnt{position:absolute;top:94px;left:0;right:0;z-index:3;display:flex;justify-content:space-between;padding:0 14px;max-width:760px;margin:auto}
 #cnt div{display:flex;align-items:center;gap:7px;height:50px;padding:0 15px 0 8px;border:5px solid var(--line);border-radius:26px;background:#fff}
 #cnt svg{width:34px;height:34px}#cnt b{font-size:25px;padding-top:4px}
+#ver{position:absolute;right:12px;bottom:10px;z-index:5;padding:5px 10px 3px;border-radius:12px;background:#fffc;font-size:14px;line-height:1.1;display:none}
 .pop{animation:pop .45s}@keyframes pop{40%{transform:scale(1.35) rotate(-8deg)}}
 #cat{position:absolute;left:50%;bottom:10%;width:min(92vw,58vh);transform:translateX(-50%);z-index:2;overflow:visible}
 #cena{position:absolute;inset:0;width:100%;height:100%;z-index:2;display:none}
@@ -62,7 +63,7 @@ body{background:var(--wall);color:var(--line);font:800 22px/1 "Baloo 2","Trebuch
  </g>
  </g><g id="feet"><g id="ftL"><ellipse cx="102" cy="392" rx="44" ry="38" fill="#fff3dc" class="o"/><ellipse cx="102" cy="402" rx="18" ry="13" fill="#ff9fb0"/><circle cx="78" cy="381" r="7" fill="#ff9fb0"/><circle cx="102" cy="373" r="7" fill="#ff9fb0"/><circle cx="126" cy="381" r="7" fill="#ff9fb0"/></g>
  <g id="ftR"><ellipse cx="298" cy="392" rx="44" ry="38" fill="#fff3dc" class="o"/><ellipse cx="298" cy="402" rx="18" ry="13" fill="#ff9fb0"/><circle cx="274" cy="381" r="7" fill="#ff9fb0"/><circle cx="298" cy="373" r="7" fill="#ff9fb0"/><circle cx="322" cy="381" r="7" fill="#ff9fb0"/></g></g>
- <g id="bib"><path d="M128 256Q200 300 272 256Q286 334 200 340Q114 334 128 256Z" fill="#4db5ff" class="o"/><path d="M176 311q22-17 42 0l14-10v20l-14-10q-20 17-42 0z" fill="#fff" stroke="#4a2418" stroke-width="4" stroke-linejoin="round"/></g>
+ <g id="bib"><path d="M128 256Q200 300 272 256Q286 334 200 340Q114 334 128 256Z" fill="#e5303c" class="o"/><path d="M176 311q22-17 42 0l14-10v20l-14-10q-20 17-42 0z" fill="#fff" stroke="#4a2418" stroke-width="4" stroke-linejoin="round"/></g>
  <g id="maoL"><g id="armL"><path d="M104 276C72 282 56 312 68 332C82 350 112 340 122 312C128 292 122 276 104 276Z" fill="#ff9a3d" class="o"/></g>
   <g id="copo"><clipPath id="gc"><path d="M-29-54H29L22 20Q21 26 14 26H-14Q-21 26-22 20Z"/></clipPath><path d="M-29-54H29L22 20Q21 26 14 26H-14Q-21 26-22 20Z" fill="#eefaff" fill-opacity=".85"/><g clip-path="url(#gc)"><g id="agua"><path d="M-90 0H90V150H-90Z" fill="#38b6ff"/><path d="M-90 0H90V9H-90Z" fill="#a8e4ff"/></g></g><path id="gl" d="M-29-54H29L22 20Q21 26 14 26H-14Q-21 26-22 20Z" fill="none" class="o"/><path d="M-17-38l4 34" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M-30-2Q-32-12-20-12H8Q18-11 17-3 19 3 14 7 15 15 5 16H-20Q-30 15-30-2Z" fill="#fff3dc" class="o" style="stroke-width:6"/><path class="l" d="M2-2h13M1 7h11" style="stroke-width:4"/></g></g>
  <g id="armR"><path d="M296 276C328 282 344 312 332 332C318 350 288 340 278 312C272 292 278 276 296 276Z" fill="#ff9a3d" class="o"/><path d="M334 326Q328 346 308 341" class="l" style="stroke:#fff3dc;stroke-width:9"/></g>
@@ -147,7 +148,7 @@ body{background:var(--wall);color:var(--line);font:800 22px/1 "Baloo 2","Trebuch
  <g id="gPE"><path d="M-28-56V-20" stroke="#4a2418" stroke-width="50" stroke-linecap="round"/><path d="M-28-56V-20" stroke="#ff9a3d" stroke-width="37" stroke-linecap="round"/><path d="M-62 0Q-64-28-34-28-6-28-6 0z" fill="#fff3dc" class="o"/></g><g id="gPD"><path d="M28-56V-20" stroke="#4a2418" stroke-width="50" stroke-linecap="round"/><path d="M28-56V-20" stroke="#ff9a3d" stroke-width="37" stroke-linecap="round"/><path d="M62 0Q64-28 34-28 6-28 6 0z" fill="#fff3dc" class="o"/></g>
  <path d="M0-168C54-168 70-116 64-76 58-40 30-36 0-36S-58-40-64-76C-70-116-54-168 0-168z" fill="#ff9a3d" class="o"/><path d="M0-140C36-140 46-104 42-78 36-52 20-48 0-48S-36-52-42-78C-46-104-36-140 0-140z" fill="#fff3dc"/>
  <g id="gBE"><path d="M-52-136L-90-94" stroke="#4a2418" stroke-width="46" stroke-linecap="round" fill="none"/><path d="M-52-136L-90-94" stroke="#ff9a3d" stroke-width="33" stroke-linecap="round" fill="none"/><circle cx="-95" cy="-88" r="17" fill="#fff3dc" class="o"/></g><g id="gBD"><path d="M52-136L90-94" stroke="#4a2418" stroke-width="46" stroke-linecap="round" fill="none"/><path d="M52-136L90-94" stroke="#ff9a3d" stroke-width="33" stroke-linecap="round" fill="none"/><circle cx="95" cy="-88" r="17" fill="#fff3dc" class="o"/></g>
- <path d="M-46-158Q0-128 46-158Q54-106 0-102-54-106-46-158z" fill="#4db5ff" class="o"/>
+ <path d="M-46-158Q0-128 46-158Q54-106 0-102-54-106-46-158z" fill="#e5303c" class="o"/>
  <use href="#head" transform="translate(0 -232) scale(.62) translate(-200 -165)"/><g id="gLivro" style="display:none" transform="translate(0 -92) scale(.92)"><path d="M-30-40H26Q34-40 34-32V36Q34 42 26 42H-30z" fill="#fff" class="o" style="stroke-width:6"/><path d="M-34-42H24Q32-42 32-34V30H-28Q-34 30-34 36z" fill="#8a4b24" class="o" style="stroke-width:6"/><path d="M-1-30V14M-14-16H12" stroke="#ffd84a" stroke-width="8" stroke-linecap="round"/></g></g>
 <g id="jesus" style="display:none"><circle id="jAura" cy="-262" r="98" fill="#fff2a8" opacity=".55"/><circle cy="-262" r="80" fill="none" stroke="#ffd84a" stroke-width="8"/>
  <path d="M0-334C-62-334-72-280-68-236-66-200-80-180-72-160-50-150-30-160 0-160S50-150 72-160C80-180 66-200 68-236 72-280 62-334 0-334z" fill="#6e4122" class="o"/>
@@ -189,6 +190,7 @@ body{background:var(--wall);color:var(--line);font:800 22px/1 "Baloo 2","Trebuch
 <text id="conta" text-anchor="middle" font-size="210" fill="#ffe34d" stroke="#4a2418" stroke-width="26" stroke-linejoin="round" paint-order="stroke" style="display:none"></text>
 <path id="iris" fill="#1b1030" fill-rule="evenodd"/>
 </svg>
+<div id="ver"></div>
 <div id="fx" aria-hidden="true"></div>
 <div id="hud"><div id="lv"><svg viewBox="0 0 72 72"><path d="M36 5l9.500 19 21 3-15 15 3.500 21L36 53 17 63l3.500-21-15-15 21-3z" fill="#ffc928" stroke="#4a2418" stroke-width="5" stroke-linejoin="round"/></svg><b id="lvn">1</b></div>
 <div id="bar" role="progressbar" aria-label="XP" aria-valuemin="0" aria-valuemax="10"><div id="fill"></div></div>
@@ -205,6 +207,13 @@ const GUARDA=['gato-xp','gato-bum','gato-bonus','gato-idas'];
 function salva(){if(window.Celular&&Celular.guardar)for(const k of GUARDA)try{const v=localStorage.getItem(k);if(v)Celular.guardar(k,v)}catch{}}
 if(window.Celular&&Celular.ler)for(const k of GUARDA)try{const v=Math.max(parseInt(Celular.ler(k))||0,parseInt(localStorage.getItem(k))||0);if(v)localStorage.setItem(k,v)}catch{}
 setInterval(salva,2500);
+const VERSAO=16; // preenchido ao publicar
+// mostra a versão ao abrir e aplica a novidade sozinho, quando ninguém está tocando
+if(window.Celular&&Celular.estado){let fim=Date.now()+9000;$('ver').style.display='block';
+ setInterval(()=>{let e='';try{e=Celular.estado()}catch{}if(e.startsWith('buscando')||e.startsWith('baixando'))fim=Date.now()+6000;
+  $('ver').textContent='v'+VERSAO+' · '+e;if(Date.now()>fim)$('ver').style.display='none';
+  if(Celular.nova()&&(mode==='ok'||mode==='chora')&&!dedo&&performance.now()/1000-toque>3){salva();$('ver').style.display='block';$('ver').textContent='Novidade!';Celular.trocar()}},1000)}
+let toque=0;addEventListener('pointerdown',()=>{toque=performance.now()/1000},true);
 let quadros=0;
 let xp=0;try{xp=Math.max(0,parseInt(localStorage.getItem('gato-xp'))||0)}catch{}
 let bum=0;try{bum=Math.max(0,parseInt(localStorage.getItem('gato-bum'))||0)}catch{}

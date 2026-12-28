@@ -14,6 +14,7 @@ def troca(a, b):
 h = re.sub(r'<link rel="stylesheet"[^>]*>\n', '', h)
 troca('<style>', "<style>\n@font-face{font-family:'Baloo 2';font-weight:800;src:url(baloo.woff2)}")
 troca("fetch('sons/'+f+'.mp3').then(r=>r.arrayBuffer())", "Promise.resolve(Uint8Array.from(atob(SONS[f]),c=>c.charCodeAt(0)).buffer)")
+troca('const VERSAO=0;', f'const VERSAO={v};')
 troca('<script>\n{', '<script src="sons.js"></script>\n<script>\n{')
 sons = sorted(x for x in os.listdir(os.path.join(f, 'sons')) if x.endswith('.mp3'))
 s = 'const SONS={' + ','.join(f'{x[:-4]}:"{base64.b64encode(open(os.path.join(f, "sons", x), "rb").read()).decode()}"' for x in sons) + '};'
