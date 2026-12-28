@@ -100,8 +100,17 @@ function texto(t,x,y,tam,cor='#fff',s=1,a=0){g.setTransform(Math.cos(a)*s*K,Math
 
 /* ---------- sons ---------- */
 let ultS={};const som=(n,min,f)=>{const t=performance.now();if(t-(ultS[n]||0)<min)return;ultS[n]=t;f()};
+// sons da nave enviados pelo dono do jogo: tiro, laser contínuo e música de fundo (os dois últimos se repetem sem emenda)
+const A={tiro:null,laser:null,fundo:null},PER={laser:3.2,fundo:63.95002};let toca={},ligado=0;
+function abreSons(){const l=n=>A[n]?Promise.resolve():D.abre('nave_'+n).then(b=>{A[n]=b}).catch(()=>{});return Promise.all([l('tiro'),l('laser'),l('fundo')])}
+function solta(b,vol,volta,taxa=1){const c=D.ctx(),s=c.createBufferSource(),q=c.createGain();s.buffer=b;s.playbackRate.value=taxa;q.gain.value=vol;if(volta){s.loop=true;s.loopStart=.12;s.loopEnd=.12+volta}s.connect(q).connect(c.destination);s.start();return{s,q}}
+function volume(n,v,t){const o=toca[n];if(o)o.q.gain.setTargetAtTime(v,D.ctx().currentTime,t)}
+function para(n,t=.08){const o=toca[n];if(!o)return;delete toca[n];const c=D.ctx();o.q.gain.setTargetAtTime(0,c.currentTime,t);try{o.s.stop(c.currentTime+t*6)}catch{}}
+function fundoLiga(){const c=D.ctx();if(!c||!A.fundo||toca.fundo)return;toca.fundo=solta(A.fundo,.001,PER.fundo);volume('fundo',.6,.3)}
+function laserSom(on){const c=D.ctx();if(!c||!A.laser)return on?V.laser():0;const v=on?.2+.05*E.cont.laser+.07*E.cont.superl:0;if(on&&!toca.laser)toca.laser=solta(A.laser,.001,PER.laser);if(toca.laser&&v!==ligado){volume('laser',v,.04);ligado=v}}
 const V={
- tiro:()=>som('tiro',105,()=>D.note(1050+R()*120,0,.05,.028,'square',520)),
+ // toca a cada disparo; mais baixo quando a cadência aumenta, para não cobrir o resto
+ tiro:()=>som('tiro',95,()=>{if(A.tiro&&D.ctx())solta(A.tiro,.17-.016*E.cont.cad,0,.96+R()*.08);else D.note(1050+R()*120,0,.05,.028,'square',520)}),
  bate:()=>som('bate',60,()=>D.note(420+R()*200,0,.04,.05,'triangle',260)),
  boom:g=>som('boom',70,()=>{D.ruido(0,g?.5:.24,g?.34:.2,g?1500:1900,120);D.note(g?170:260,0,g?.3:.16,.17,'triangle',55)}),
  pega:n=>{[659,784,988,1319].forEach((f,i)=>D.note(f*(1+n*.02),i*.055,.16,.14,'triangle'))},
@@ -118,7 +127,7 @@ const V={
  zuum:()=>{D.uivo(0,1.3,200,1500,.12,9,24);D.ruido(0,1.2,.25,200,2600,'bandpass',.7,.2)}};
 // música simples e original, em compassos curtos
 const BAIXO=[110,110,131,131,147,147,98,98],MEL=[440,0,523,587,0,659,587,523,440,0,392,440,0,523,0,0,587,0,659,784,0,659,587,0,523,587,659,0,587,523,440,0];
-function musica(){if(E.propria)return;const c=D.ctx();if(!c||c.state!=='running'||E.fase==='derrota')return;const t=c.currentTime,p=E.chefe?.135:.15;if(!E.mt||E.mt<t-.4)E.mt=t+.05;
+function musica(){if(A.fundo){if(!E.calou)fundoLiga();return}const c=D.ctx();if(!c||c.state!=='running'||E.fase==='derrota')return;const t=c.currentTime,p=E.chefe?.135:.15;if(!E.mt||E.mt<t-.4)E.mt=t+.05;
  while(E.mt<t+.18){const i=E.mi++,a=E.mt-t;if(i%2===0)D.note(BAIXO[(i>>3)%8]*(E.chefe?.94:1)*(i%4===2?2:1),a,.12,.085,'triangle');const m=MEL[i%32];if(m&&E.som)D.note(m*(E.chefe&&i%8>5?1.06:1),a,.1,.028,'square');if(i%4===2)D.ruido(a,.04,.05,6000,5000,'highpass');E.mt+=p}}
 
 /* ---------- estado ---------- */
@@ -189,7 +198,7 @@ function passo(dt){E.ft+=dt;E.rol+=dt*(E.vel);if(E.caraT>0&&(E.caraT-=dt)<=0)E.c
  if(f==='jogo'||f==='super'){if(dedo&&f==='jogo'){E.ax=dedo.x;E.ay=dedo.y-74}if(f==='super'){E.ax=E.chefe.x;E.ay=620}
   E.ax=lim(E.ax,34,W-34);E.ay=lim(E.ay,190,H-70);const k=1-Math.exp(-dt*15),nx=E.x+(E.ax-E.x)*k;E.vx=mix(E.vx,(nx-E.x)/Math.max(dt,.001),.25);E.x=nx;E.y+=(E.ay-E.y)*k}
  else E.vx*=.9;
- if(f==='derrota'){if(!E.calou){E.calou=1;D.musica&&D.musica(false)}if(R()<dt*14)po(E.x+Math.sin(E.ft*3)*26,E.y+E.ft*E.ft*62,(R()-.5)*50,-70,'puff',.7,.5,.7);if(E.ft>2&&!E.mostrou){E.mostrou=1;E.cb.volta(false)}if(E.ft>2)cv.style.opacity=1-seg(E.ft,2.05,2.6);if(E.ft>2.65)sai(false);return}
+ if(f==='derrota'){if(!E.calou){E.calou=1;para('fundo',.4);para('laser');ligado=0}if(R()<dt*14)po(E.x+Math.sin(E.ft*3)*26,E.y+E.ft*E.ft*62,(R()-.5)*50,-70,'puff',.7,.5,.7);if(E.ft>2&&!E.mostrou){E.mostrou=1;E.cb.volta(false)}if(E.ft>2)cv.style.opacity=1-seg(E.ft,2.05,2.6);if(E.ft>2.65)sai(false);return}
  if(f==='jogo'){E.t+=dt;const t=E.t;atira(dt);
   if(t<CHEGA-2){E.prox-=dt;if(E.prox<=0){onda(t);E.prox=t<30?mix(2.1,1.6,t/30):t<60?1.55:t<90?1.22:1.5}}
   if(t>CHEGA-3.2&&!E.alerta){E.alerta=1;V.alerta();diz('ALERTA! NAVE GIGANTE!','#ff5f6d',2.6,W<700?32:46)}
@@ -211,7 +220,7 @@ function passo(dt){E.ft+=dt;E.rol+=dt*(E.vel);if(E.caraT>0&&(E.caraT-=dt)<=0)E.c
  // lasers
  E.fx=feixes();for(const l of E.fx){l[5]=-20;for(const e of E.ini)if(e.y<l[1]&&e.y>-20&&Math.abs(e.x-l[0])<e.r+l[2]*.4){e.hp-=l[3]*dt;e.fl=Math.max(e.fl,.6)}
   if(b&&b.vivo){let hit=null;for(const o of b.ol)if(!o.m&&Math.abs(b.x+o.x*b.s-l[0])<OR*b.s+l[2]*.3)hit=o;if(hit){l[5]=b.y+hit.y*b.s+20*b.s;feriuOlho(hit,l[3]*dt,l[0],l[5])}else if(Math.abs(l[0]-b.x)<170*b.s)l[5]=b.y+60*b.s}}
- if(E.fx.length)V.laser();
+ laserSom(E.fx.length>0);
  // inimigos
  for(let i=E.ini.length;i--;){const e=E.ini[i];e.t+=dt;e.fl=Math.max(0,e.fl-dt*8);
   if(e.cai&&e.t>1.3){e.vy=Math.min(330,e.vy+260*dt);e.x+=lim(E.x-e.x,-95,95)*dt}else e.x=e.am?lim(e.x0+Math.sin(e.t*e.f)*e.am,e.r,W-e.r):e.x;
@@ -234,8 +243,8 @@ function final(dt){const f=E.fase,t=E.ft,b=E.chefe;
    else if(E.est||t<1.2)E.est=0;else if(t>.35+E.di*.19+.7){E.fase='bandeira';E.ft=0;V.band();diz('BRASIL!','#ffdf2b',1.7,W<700?50:64)}}}
  else if(f==='bandeira'){E.x+=(W/2-E.x)*dt*3;E.y+=(520-E.y)*dt*3;E.band=t;if(t>.12&&!E.bp){E.bp=1;for(let i=0;i<22;i++){const a=R()*TAU;po(E.x+40,E.y,Math.cos(a)*220,Math.sin(a)*220,['p3','p2','p4','p0'][i%4],.8,1.3)}}if(t>1.9){E.fase='volta';E.ft=0;V.zuum();E.p0=[E.x,E.y,E.esc]}}
  else if(f==='volta'){E.band+=dt;const u=ease(seg(t,.15,1.5)),A=E.alvo,s=mix(E.p0[2],A.s,u);E.esc=s;const an=A.a*Math.PI/180;E.rod=an*ease(seg(t,0,.7));const bx=A.x+Math.sin(an)*170*A.s,by=A.y-Math.cos(an)*170*A.s;E.x=mix(E.p0[0],bx,u);E.y=mix(E.p0[1],by,u)-Math.sin(u*Math.PI)*70;E.vel=mix(3,1,u);
-  if(t>1.55&&!E.mostrou){E.mostrou=1;D.musica&&D.musica(false);E.cb.volta(true)}if(t>1.55)cv.style.opacity=1-seg(t,1.55,2.1);if(t>2.12)sai(true)}}
-function sai(ok){cancelAnimationFrame(raf);raf=0;const cb=E.cb;cv.style.display='none';cv.style.opacity=1;cv.width=cv.height=1;fundo=[];dedo=null;E=null;cb.fim(ok)}
+  if(t>1.55&&!E.mostrou){E.mostrou=1;E.calou=1;para('fundo',.3);para('laser');ligado=0;E.cb.volta(true)}if(t>1.55)cv.style.opacity=1-seg(t,1.55,2.1);if(t>2.12)sai(true)}}
+function sai(ok){cancelAnimationFrame(raf);raf=0;const cb=E.cb;para('fundo',.1);para('laser');A.laser=A.fundo=null;cv.style.display='none';cv.style.opacity=1;cv.width=cv.height=1;fundo=[];dedo=null;E=null;cb.fim(ok)}
 
 /* ---------- desenho ---------- */
 function nave(){const s=E.esc,x=E.x,y=E.y,a=(E.rod||0)+lim(E.vx/2600,-.2,.2),co=Math.cos(a),si=Math.sin(a),bx=x-si*170*s,by=y+co*170*s,pisca=E.inv>0&&E.fase==='jogo'&&Math.floor(E.inv*14)%2;
@@ -292,6 +301,6 @@ function liga(){const p=document.getElementById('game');
  document.addEventListener('visibilitychange',()=>{ultimo=performance.now();dedo=null})}
 /* alvo: onde o foguete estava na cena principal {x,y,s,a}; volta(ok): prepara a cena por baixo; fim(ok): devolve o controle. ok=false quando acabaram os corações */
 function comeca({alvo,s0,volta,fim}){if(!cv){cv=document.getElementById('arcade');g=cv.getContext('2d',{alpha:false});liga()}tela();E=novo();E.alvo=alvo;E.s0=s0;E.esc=s0;E.cb={volta,fim};cv.style.opacity=0;cv.style.display='block';ultimo=performance.now();dedo=null;lento=0;
- cv.animate?cv.animate([{opacity:0},{opacity:1}],{duration:380}).onfinish=()=>{}:0;cv.style.opacity=1;V.zuum();E.propria=!!(D.musica&&D.musica(true));raf=requestAnimationFrame(quadro)}
-return{prepara,comeca,get ativa(){return!!E},get _(){return{get E(){return E},spr,W:()=>W,LUTA,pegou,passo,setD:p=>dedo=p,novo,poder,qual:()=>qual}}}
+ cv.animate?cv.animate([{opacity:0},{opacity:1}],{duration:380}).onfinish=()=>{}:0;cv.style.opacity=1;V.zuum();ligado=0;abreSons();raf=requestAnimationFrame(quadro)}
+return{prepara,comeca,get ativa(){return!!E},get _(){return{A,toca,get E(){return E},spr,W:()=>W,LUTA,pegou,passo,setD:p=>dedo=p,novo,poder,qual:()=>qual}}}
 })();

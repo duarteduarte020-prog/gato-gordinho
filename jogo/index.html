@@ -211,7 +211,7 @@ const GUARDA=['gato-xp','gato-bum','gato-bonus','gato-idas'];
 function salva(){if(window.Celular&&Celular.guardar)for(const k of GUARDA)try{const v=localStorage.getItem(k);if(v)Celular.guardar(k,v)}catch{}}
 if(window.Celular&&Celular.ler)for(const k of GUARDA)try{const v=Math.max(parseInt(Celular.ler(k))||0,parseInt(localStorage.getItem(k))||0);if(v)localStorage.setItem(k,v)}catch{}
 setInterval(salva,2500);
-const VERSAO=17; // preenchido ao publicar
+const VERSAO=18; // preenchido ao publicar
 // mostra a versão ao abrir e aplica a novidade sozinho, quando ninguém está tocando
 if(window.Celular&&Celular.estado){let fim=Date.now()+9000;$('ver').style.display='block';
  setInterval(()=>{let e='';try{e=Celular.estado()}catch{}if(e.startsWith('buscando')||e.startsWith('baixando'))fim=Date.now()+6000;
@@ -236,11 +236,12 @@ const bag=n=>{let b=[],last=-1;return()=>{if(!b.length){b=[...Array(n).keys()].s
 
 /* ---------- som ---------- */
 const LETRAS=[...'ABCDEFGHIJLNOPQRSTUVXZ']; // faltam os áudios de K M W Y
-const FILES=['miau1','miau2','miau3','arabe1','arabe2','mordida','explosao','agua','joia','miau4','ooh','ronco','acorda','lambe','bola','porta','corre','choro','danca',...LETRAS.map(l=>'l_'+l.toLowerCase())],MIAUS=[0,1,2,3,4,9],bufs=[],sorteio=bag(MIAUS.length),nextSound=()=>MIAUS[sorteio()];
+const bruto=f=>Promise.resolve(Uint8Array.from(atob(SONS[f]),c=>c.charCodeAt(0)).buffer);
+const FILES=['miau1','miau2','miau3',null,null,'mordida','explosao','agua','joia','miau4','ooh','ronco','acorda','lambe','bola','porta','corre','choro','danca',...LETRAS.map(l=>'l_'+l.toLowerCase())],MIAUS=[0,1,2,9],bufs=[],sorteio=bag(MIAUS.length),nextSound=()=>MIAUS[sorteio()];
 let ctx,an,data,cur,waiting=false;
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
 try{ctx=new(window.AudioContext||window.webkitAudioContext)();an=ctx.createAnalyser();an.fftSize=512;data=new Uint8Array(512);an.connect(ctx.destination);
- FILES.forEach((f,i)=>Promise.resolve(Uint8Array.from(atob(SONS[f]),c=>c.charCodeAt(0)).buffer).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))).then(b=>{bufs[i]=b;if(waiting&&MIAUS.includes(i)){waiting=false;meow()}}).catch(()=>{}))}catch{ctx=null}
+ FILES.forEach((f,i)=>f&&bruto(f).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))).then(b=>{bufs[i]=b;if(waiting&&MIAUS.includes(i)){waiting=false;meow()}}).catch(()=>{}))}catch{ctx=null}
 const wake=()=>{if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})};
 function play(i,vol,skip=0,twice,wait=0){const t=ctx.currentTime+wait;hush();const g=ctx.createGain();g.gain.value=vol;g.connect(an);
  const go=at=>{const s=ctx.createBufferSource();s.buffer=bufs[i];s.connect(g);s.start(at,skip);return s};cur={g,s:[go(t)]};if(twice)cur.s.push(go(t+twice))}
@@ -798,7 +799,7 @@ function toqueCena(X0,Y0){if(mode!=='cena')return;const now=performance.now()/10
 function cabecaSVG(f){const c=$('head').cloneNode(true);c.removeAttribute('transform');const q=i=>c.querySelector('#'+i);for(const i of['eyes','earL','earR'])q(i).removeAttribute('transform');q('eyes').innerHTML=({feliz:FACES[0],susto:SUSTO,amor:FACES[5]}[f]).e;
  q('lagr').remove();q('soot').remove();q('bolha').remove();q('tout').style.display='none';const a=f==='susto'?`M-22 0Q0 6 22 0Q24 40 0 42Q-24 40 -22 0Z`:`M-42 0Q0 9 42 0C44 38 -44 38 -42 0Z`;q('mp').setAttribute('d',a);q('mcp').setAttribute('d',a);q('mo').setAttribute('d','');q('tg').setAttribute('cy',28);q('tg').style.display=q('tooth').style.display='';return new XMLSerializer().serializeToString(c)}
 let missaoPronta=null;
-const preparaMissao=()=>missaoPronta||(missaoPronta=Missao.prepara({musica:on=>{try{if(window.Celular&&Celular.musicaFase)return Celular.musicaFase(on)}catch{}return false},note,ruido,uivo,vibra,ctx:()=>ctx,cabeca:cabecaSVG,foguete:new XMLSerializer().serializeToString($('fogC'))}));
+const preparaMissao=()=>missaoPronta||(missaoPronta=Missao.prepara({abre:f=>bruto(f).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))),note,ruido,uivo,vibra,ctx:()=>ctx,cabeca:cabecaSVG,foguete:new XMLSerializer().serializeToString($('fogC'))}));
 function comecaDesvio(){missaoOk=true;desP=fogP;desT=desI=0;rot='desvio';preparaMissao();hush();setFace(OOH);X.freia();sBoing(3);vibra();for(let i=0;i<14;i++)bit(fogP.x*rk,(fogP.y-60)*rk,150)}
 // perdeu todos os corações: a cena se fecha e o gato aparece dormindo no quarto
 function dormeDepois(){game.classList.remove('missao');for(const i of['espaco','solo','fora','iris'])show(i,false);tf('casa','');tf('porta','');pausaLua=false;$('palco').style.display='';$('copo').style.display='';for(const k in S)if(k!=='fat')S[k].x=S[k].v=0;tipo='';mode='cena';termina();jan=3;fecha=lie=cob=1;dormir()}
