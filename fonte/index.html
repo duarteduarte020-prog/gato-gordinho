@@ -209,7 +209,7 @@ const $=i=>document.getElementById(i),game=$('game'),fx=$('fx'),R=Math.random,PE
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const WALLS=['#7edbd8','#b9a5f5','#ff9ec0','#86c5ff','#ffe07a','#a3dd8f'];
 // no app, o progresso também fica guardado fora da página, para sobreviver às atualizações
-const GUARDA=['gato-xp','gato-bum','gato-bonus','gato-idas'];
+const GUARDA=['gato-xp','gato-bum','gato-bonus','gato-idas','gato-conta'];
 function salva(){if(window.Celular&&Celular.guardar)for(const k of GUARDA)try{const v=localStorage.getItem(k);if(v)Celular.guardar(k,v)}catch{}}
 if(window.Celular&&Celular.ler)for(const k of GUARDA)try{const v=Math.max(parseInt(Celular.ler(k))||0,parseInt(localStorage.getItem(k))||0);if(v)localStorage.setItem(k,v)}catch{}
 setInterval(salva,2500);
@@ -242,7 +242,7 @@ const bag=n=>{let b=[],last=-1;return()=>{if(!b.length){b=[...Array(n).keys()].s
 /* ---------- som ---------- */
 const LETRAS=[...'ABCDEFGHIJLNOPQRSTUVXZ']; // faltam os áudios de K M W Y
 const bruto=f=>fetch('sons/'+f+'.mp3').then(r=>r.arrayBuffer());
-const FILES=['miau1','miau2','miau3',null,null,'mordida','explosao','agua','joia','miau4','ooh','ronco','acorda','lambe','bola','porta','corre','choro','danca','maca_ida',...LETRAS.map(l=>'l_'+l.toLowerCase())],MIAUS=[0,1,2,9],bufs=[],sorteio=bag(MIAUS.length),nextSound=()=>MIAUS[sorteio()];
+const FILES=['miau1','miau2','miau3',null,null,'mordida','explosao','agua','joia','miau4','ooh','ronco','acorda','lambe','bola','porta','corre','choro','danca','maca_ida',...LETRAS.map(l=>'l_'+l.toLowerCase()),...Array.from({length:10},(_,i)=>'n_'+(i+1))],MIAUS=[0,1,2,9],bufs=[],sorteio=bag(MIAUS.length),nextSound=()=>MIAUS[sorteio()];
 let ctx,an,data,cur,waiting=false;
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
 try{ctx=new(window.AudioContext||window.webkitAudioContext)();an=ctx.createAnalyser();an.fftSize=512;data=new Uint8Array(512);an.connect(ctx.destination);
@@ -721,14 +721,28 @@ function cenaCai(dt,now){rt+=dt;const t=rt,{W,S1}=geo(),s=S1*1.02;toca(CAI);soQu
  if(t>=3){show('estr',false);pirata(false);show('gpe',false);volta(8.2)}}
 
 /* ---------- viagem à Lua ---------- */
-function comecaLua(){temBand=missaoOk=pedeMissao=pausaLua=false;fogP=null;pedeLua=clan=espiou=false;es=ei=0;etTap=-9;ovMorto=[false,false];rot='lua';rt=ri=0;bola0=ultB;hush();lua(0,performance.now()/1000)}
+function comecaLua(){temBand=missaoOk=pedeMissao=pausaLua=false;fogP=null;pedeLua=clan=espiou=false;es=ei=0;cN=-1;cFim=cPede=false;etTap=-9;ovMorto=[false,false];rot='lua';rt=ri=0;bola0=ultB;hush();lua(0,performance.now()/1000)}
 const E0=25;
+/* contagem antes de decolar: a criança clica e o número muda, com os áudios dela; numa viagem vai de 10 a 1, na outra de 1 a 10 */
+const ESPERA=8.5,NCOR=['#ff5f6d','#ff9a3d','#ffe34d','#7be05f','#5cc4ff','#c79bff','#ff8fc4'];
+let cN=-1,cT=0,cDica=0,cRuido=0,cFim=false,cPede=false,cVez=0;try{cVez=Math.max(0,parseInt(localStorage.getItem('gato-conta'))||0)}catch{}
+let cSobe=false;
+const numero=()=>cSobe?cN+1:10-cN;
+function mudaNumero(now){cN++;cT=cDica=now;cPede=false;const k=FILES.indexOf('n_'+numero()),{W}=geo();if(ctx&&bufs[k])play(k,1);setFace(cN%3===2?FACES[7]:FACES[0]);if(cN){for(let i=0;i<9;i++)bit(W/2*rk,330*rk,170);puffs(W/2,700,1.1+cN*.1,5);note(400+cN*45,0,.1,.08,'sine',620+cN*60)}}
+function contagem(now){
+ if(cN<0){cSobe=cVez%2===1;cVez++;try{localStorage.setItem('gato-conta',cVez)}catch{}cRuido=now+.8;mudaNumero(now)}
+ if(now>cRuido){cRuido=now+1.4;ruido(0,1.6,.05+cN*.008,120,260,'lowpass',1,.5)}
+ if(cN>=9){if(now-cT>1.3){cFim=true;rt=9.59}}else if(cPede&&now-cT>1)mudaNumero(now)}
+// toque rápido demais não se perde: o número muda assim que o áudio anterior acabar de falar
+function clicaNumero(){if(cN<0||cN>=9)return;const now=performance.now()/1000;if(now-cT>1)mudaNumero(now);else cPede=true}
+function pintaNumero(now,W){const v=now-cT,z=1+.7*Math.exp(-v*11)+Math.sin(now*4)*.03;show('conta',true);const c=$('conta');c.textContent=numero();c.setAttribute('fill',NCOR[cN%7]);tf('conta',`translate(${W/2} 370) scale(${z}) rotate(${(cN%2?6:-6)+Math.sin(now*3)*2})`);
+ const d=cN<9&&now-cDica>3;show('dica',d);if(d){const q=now*1.6%1;tf('dica',`translate(${W/2+46} 560) scale(${1.15-Math.sin(now*6)*.12})`);$('dicaC').setAttribute('r',20+q*40);$('dicaC').setAttribute('opacity',1-q)}}
 let temBand=false,missaoOk=false,pedeMissao=false,pausaLua=false,fogP=null,desT=0,desP=null,desI=0;
 let clan=false,espiou=false,es=0,ei=0,etTap=-9,ovP=null,ovMorto=[false,false];
 const LUA=[[0,()=>{X.anoitece();setFace(OOH)}],[.8,()=>X.grilo()],[1.15,()=>{X.ideia();setFace(FACES[0])}],[1.4,()=>{X.pof();puffs(geo().W/2+190,700,2,8)}],[2.05,()=>{X.passos(14);sCorre(1.04)}],[2.95,()=>X.range()],[3.5,()=>X.bate()],
  [3.65,()=>X.bagunca()],[3.8,()=>voa(0,BX,470)],[4.1,()=>voa(1,BX,430)],[4.35,()=>voa(2,BX,470)],[4.6,()=>voa(3,BX,430)],[4.8,()=>voa(1,BX,450)],
  [5.1,()=>{X.bate();X.tada();setFace(FACES[0])}],[5.8,()=>X.pulo()],[6.15,()=>X.pulo()],[6.5,()=>X.pulo()],[6.85,()=>X.pulo()],[7.2,()=>uivo(0,.55,300,900,.16,4,8)],[7.8,()=>X.clanque()],
- [8.1,()=>{X.bipe();ruido(0,1.6,.16,120,260,'lowpass',1,.5)}],[8.6,()=>X.bipe()],[9.1,()=>X.bipe()],[9.6,()=>{X.vai();X.motor(1.9);setFace(OOH);puffs(geo().W/2,700,2.4,14)}],[10,()=>puffs(geo().W/2,700,2.2,10)],
+ [8.1,()=>{X.bipe();ruido(0,1.6,.16,120,260,'lowpass',1,.5)}],[9.6,()=>{X.vai();X.motor(1.9);setFace(OOH);puffs(geo().W/2,700,2.4,14)}],[10,()=>puffs(geo().W/2,700,2.2,10)],
  [11.3,()=>{X.espaco();setFace(FACES[0])}],[12.1,()=>X.ovni()],[13.75,()=>X.desce()],[14.95,()=>{X.pousa();puffs(LX(),660,1.8,9)}],
  [15.3,()=>{X.clanque();X.puloLua()}],[16.15,()=>X.puloLua()],[16.9,()=>X.puloLua()],[17.6,()=>X.puloLua()],[18.62,()=>{X.finca();puffs(BXL(),660,1,5)}],
  [18.95,()=>{X.vitoria();setFace(FACES[7]);const W=geo().W;for(let i=0;i<26;i++){const a=R()*6.3,k=120+R()*160;fly(`<svg width="18" height="18" viewBox="0 0 18 18" style="display:block"><rect x="2" y="4" width="14" height="10" fill="${['#1fa34a','#ffdf2b','#2446b0','#fff'][i%4]}" stroke="${L}" stroke-width="2.500"/></svg>`,(BXL()-60)*rk,330*rk,p=>[{transform:p(0,0,.3)},{transform:p(Math.cos(a)*k,Math.sin(a)*k*.7,1.2,200),offset:.4},{transform:p(Math.cos(a)*k*1.2,210,.9,600),opacity:.2}],2200+R()*600)}}],
@@ -741,7 +755,7 @@ const hops=(u,n)=>Math.abs(Math.sin(u*n*Math.PI));
 const ESPIA=[[0,()=>X.et()],...[.55,.8,1.05,1.75,2,2.25].map((a,i)=>[a,()=>X.pizz(i)]),[1.2,()=>X.psiu()],[2.45,()=>X.espreme()],[3.15,()=>X.clanque()]];
 const etLX=()=>{const W=geo().W;return mix(LX(),BXL()-(W<700?72:130),.55)};
 function lua(dt,now){let esp2=false;
- if(clan&&!espiou&&rt+dt>=22.52){rt=22.519;es+=dt;esp2=true;while(ei<ESPIA.length&&es>=ESPIA[ei][0])ESPIA[ei++][1]();if(es>=3.5)espiou=true}else rt+=dt;
+ if(clan&&!espiou&&rt+dt>=22.52){rt=22.519;es+=dt;esp2=true;while(ei<ESPIA.length&&es>=ESPIA[ei][0])ESPIA[ei++][1]();if(es>=3.5)espiou=true}else if(!cFim&&rt<9&&rt+dt>=ESPERA){rt=ESPERA;contagem(now)}else rt+=dt;
  const t=rt,{W,S1,f}=geo();toca(LUA);
  const ini=t<11.25,esp=t>=11.25&&t<13.7||t>=23.4&&t<E0,sol=t>=13.7&&t<23.4,fim=t>=E0,sA=S1*.72,FS=S1*1.12,chao=690;
  for(const i of['rig','vento','bolaC','astro','balao','conta','fog','band','splat','senta','estr','et'])show(i,false);show('fogE',clan&&espiou);
@@ -755,8 +769,9 @@ function lua(dt,now){let esp2=false;
   quintal(cam,W,now,noite);tf('porta',`translate(70 0) scale(${1-.86*Math.max(0,Math.min(1,porta))} 1) translate(-70 0)`);
   const bg=t>3.6&&t<5.1?Math.sin(t*26):0;tf('casa',`translate(128 634) rotate(${bg*1.6}) scale(${1+bg*.035} ${1-bg*.045}) translate(-128 -634)`);
   // foguete no quintal
-  if(ini){const u=seg(t,9.6,11.2),tr=t>8.1?Math.sin(now*90)*(t>9.6?5:3):0;const nasce=t<1.4?.001:t<2.4?1-Math.exp(-(t-1.4)*7)*Math.cos((t-1.4)*17):1;foguete(RX-cam+tr,chao-u**2.2*1150,FS*nasce,tr*.3,t>9.4?1.25:t>8.1?.35:0,t>7.75,now);
-   if(t>8.1&&t<10.2){const n=Math.min(3,Math.floor((t-8.1)/.5)),v=(t-8.1)%.5,z=n<3?1:1+(t-9.6)*.5;show('conta',true);$('conta').textContent=['3','2','1','JÁ!'][n];tf('conta',`translate(${W/2} ${370}) scale(${z*(W<700&&n===3?.75:1)*(1+.6*Math.exp(-(n<3?v:t-9.6)*12))}) rotate(${n%2?6:-6})`)}}
+  if(ini){const u=seg(t,9.6,11.2),tr=t>8.1?Math.sin(now*90)*(t>9.6?5:3):0;const nasce=t<1.4?.001:t<2.4?1-Math.exp(-(t-1.4)*7)*Math.cos((t-1.4)*17):1;foguete(RX-cam+tr,chao-u**2.2*1150,FS*nasce,tr*.3,t>9.4?1.25:t>8.1?.35+Math.max(0,cN)*.05:0,t>7.75,now);
+   if(cN>=0&&!cFim)pintaNumero(now,W);else show('dica',false);
+   if(cFim&&t<10.2){show('conta',true);$('conta').textContent='JÁ!';$('conta').setAttribute('fill','#ffe34d');tf('conta',`translate(${W/2} 370) scale(${(1+(t-9.6)*.5)*(W<700?.75:1)*(1+.6*Math.exp(-(t-9.6)*12))}) rotate(6)`)}}
   else{const u=ease(seg(t,E0+.05,E0+1.35)),q=t>E0+1.35?.22*Math.exp(-(t-E0-1.35)*7)*Math.cos((t-E0-1.35)*20):0;foguete(RX-cam+Math.sin(t*5)*26*(1-u),mix(-150,chao,u),FS,Math.sin(t*5)*9*(1-u),u<1?.9:0,t<E0+1.6,now);if(q)$('fog').setAttribute('transform',`translate(${RX-cam} ${chao}) scale(${FS*(1+q)} ${FS*(1-q)})`)}
   // gato
   if(ini&&t<3.42){const u=seg(t,2,3.3),e=ease(u),d=t<2?1:-1,j=seg(t,3.1,3.4),x=mix(PLAY,BX+10,e);
@@ -852,6 +867,7 @@ function ganha(n,x,y){bonus+=n;bonVoa+=n;try{localStorage.setItem('gato-bonus',b
 function toqueCena(X0,Y0){if(mode!=='cena')return;const now=performance.now()/1000,x=X0/rk,y=Y0/rk;
  if(rot==='alfa')return proxLetra();
  if(rot!=='lua'){if(!naMaca(X0,Y0)&&!noSol(X0,Y0))noArco(X0,Y0);return}
+ if(cN>=0&&!cFim)return clicaNumero();
  // foguete a caminho da Lua: abre a missão secreta (também vale tocar enquanto ele decola)
  if(!missaoOk&&typeof Missao!=='undefined'){const o=ovP?Math.hypot(x-ovP[0],y-ovP[1]):999;
   if(rt>=11.25&&rt<13.5&&fogP){const a=fogP.a*Math.PI/180,d=Math.hypot(x-fogP.x-Math.sin(a)*165*fogP.s,y-fogP.y+Math.cos(a)*165*fogP.s);if(d<112&&d<o)return comecaDesvio()}
@@ -866,7 +882,7 @@ function cabecaSVG(f){const c=$('head').cloneNode(true);c.removeAttribute('trans
  q('lagr').remove();q('soot').remove();q('bolha').remove();q('tout').style.display='none';const a=f==='susto'?`M-22 0Q0 6 22 0Q24 40 0 42Q-24 40 -22 0Z`:`M-42 0Q0 9 42 0C44 38 -44 38 -42 0Z`;q('mp').setAttribute('d',a);q('mcp').setAttribute('d',a);q('mo').setAttribute('d','');q('tg').setAttribute('cy',28);q('tg').style.display=q('tooth').style.display='';return new XMLSerializer().serializeToString(c)}
 let missaoPronta=null;
 const preparaMissao=()=>missaoPronta||(missaoPronta=Missao.prepara({abre:f=>bruto(f).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))),note,ruido,uivo,vibra,ctx:()=>ctx,cabeca:cabecaSVG,foguete:new XMLSerializer().serializeToString($('fogC'))}));
-function comecaDesvio(){missaoOk=true;desP=fogP;desT=desI=0;rot='desvio';preparaMissao();hush();setFace(OOH);X.freia();sBoing(3);vibra();for(let i=0;i<14;i++)bit(fogP.x*rk,(fogP.y-60)*rk,150)}
+function comecaDesvio(){$('conta').setAttribute('fill','#ffe34d');missaoOk=true;desP=fogP;desT=desI=0;rot='desvio';preparaMissao();hush();setFace(OOH);X.freia();sBoing(3);vibra();for(let i=0;i<14;i++)bit(fogP.x*rk,(fogP.y-60)*rk,150)}
 // perdeu todos os corações: a cena se fecha e o gato aparece dormindo no quarto
 function dormeDepois(){game.classList.remove('missao');for(const i of['espaco','solo','fora','iris'])show(i,false);tf('casa','');tf('porta','');pausaLua=false;$('palco').style.display='';$('copo').style.display='';for(const k in S)if(k!=='fat')S[k].x=S[k].v=0;tipo='';mode='cena';termina();jan=3;fecha=lie=cob=1;dormir()}
 // o foguete para, vira para o espaço profundo e acelera; a câmera vai junto
