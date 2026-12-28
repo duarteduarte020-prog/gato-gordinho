@@ -214,7 +214,7 @@ const GUARDA=['gato-xp','gato-bum','gato-bonus','gato-idas'];
 function salva(){if(window.Celular&&Celular.guardar)for(const k of GUARDA)try{const v=localStorage.getItem(k);if(v)Celular.guardar(k,v)}catch{}}
 if(window.Celular&&Celular.ler)for(const k of GUARDA)try{const v=Math.max(parseInt(Celular.ler(k))||0,parseInt(localStorage.getItem(k))||0);if(v)localStorage.setItem(k,v)}catch{}
 setInterval(salva,2500);
-const VERSAO=21; // preenchido ao publicar
+const VERSAO=22; // preenchido ao publicar
 // o cachecol muda de cor sozinho a cada versão, para dar para ver que a atualização chegou
 const CACHECOL=['#2f7df0','#ffc91f','#8a4fe0','#2fae4a','#ff5fae','#14bfc4','#e5303c']; // azul, amarelo, roxo, verde, rosa, turquesa, vermelho
 document.documentElement.style.setProperty('--cach',CACHECOL[VERSAO%CACHECOL.length]);
@@ -243,7 +243,7 @@ const bag=n=>{let b=[],last=-1;return()=>{if(!b.length){b=[...Array(n).keys()].s
 /* ---------- som ---------- */
 const LETRAS=[...'ABCDEFGHIJLNOPQRSTUVXZ']; // faltam os áudios de K M W Y
 const bruto=f=>Promise.resolve(Uint8Array.from(atob(SONS[f]),c=>c.charCodeAt(0)).buffer);
-const FILES=['miau1','miau2','miau3',null,null,'mordida','explosao','agua','joia','miau4','ooh','ronco','acorda','lambe','bola','porta','corre','choro','danca',...LETRAS.map(l=>'l_'+l.toLowerCase())],MIAUS=[0,1,2,9],bufs=[],sorteio=bag(MIAUS.length),nextSound=()=>MIAUS[sorteio()];
+const FILES=['miau1','miau2','miau3',null,null,'mordida','explosao','agua','joia','miau4','ooh','ronco','acorda','lambe','bola','porta','corre','choro','danca','maca_ida',...LETRAS.map(l=>'l_'+l.toLowerCase())],MIAUS=[0,1,2,9],bufs=[],sorteio=bag(MIAUS.length),nextSound=()=>MIAUS[sorteio()];
 let ctx,an,data,cur,waiting=false;
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
 try{ctx=new(window.AudioContext||window.webkitAudioContext)();an=ctx.createAnalyser();an.fftSize=512;data=new Uint8Array(512);an.connect(ctx.destination);
@@ -565,7 +565,7 @@ let idas=0,tipo='',rot='bola',rt=0,ri=0,voltas=0,solT=-9,solP=0,pedeLua=false,se
 try{idas=Math.max(0,parseInt(localStorage.getItem('gato-idas'))||0)}catch{}
 function comeca(){tipo=['','','','chuva','arco'][idas%5];idas++;try{localStorage.setItem('gato-idas',idas)}catch{}
  rot='bola';voltas=0;solT=arcoT=-9;pedeLua=semBola=pedeJ=biblia=pedeMaca=macaFoi=false;ultB=null;mode='cena';ct=ci=0;act=oohT=chewT=-99;joiaOn=0;dedo=null;hush();faceT=1e9;look=[0,0];jan=0;$('copo').style.display='none';$('cena').style.display='block'}
-function termina(){mode='ok';$('cena').style.display='none';$('ball').style.transform='';$('ball').style.visibility='';setFace(tipo==='chuva'?TRISTE:FACES[0]);faceT=performance.now()/1000+(tipo==='chuva'?2.2:1.2);if(tipo==='chuva'){S.hr.v+=420;S.r.v+=160;X.ploc();const c=$('head').getBoundingClientRect();for(let i=0;i<16;i++){const a=R()*6.3;fly(GOTA,c.left+c.width/2,c.top+c.height/2,p=>[{transform:p(0,0,.3)},{transform:p(Math.cos(a)*c.width*.8,Math.sin(a)*c.height*.8,1.1),offset:.6},{transform:p(Math.cos(a)*c.width*.95,Math.sin(a)*c.height+60,.3)}],800)}}
+function termina(){mode='ok';somIda(false);$('cena').style.display='none';$('ball').style.transform='';$('ball').style.visibility='';setFace(tipo==='chuva'?TRISTE:FACES[0]);faceT=performance.now()/1000+(tipo==='chuva'?2.2:1.2);if(tipo==='chuva'){S.hr.v+=420;S.r.v+=160;X.ploc();const c=$('head').getBoundingClientRect();for(let i=0;i<16;i++){const a=R()*6.3;fly(GOTA,c.left+c.width/2,c.top+c.height/2,p=>[{transform:p(0,0,.3)},{transform:p(Math.cos(a)*c.width*.8,Math.sin(a)*c.height*.8,1.1),offset:.6},{transform:p(Math.cos(a)*c.width*.95,Math.sin(a)*c.height+60,.3)}],800)}}
  for(const i of['fog','astro','band','esc2','espaco','solo','chuva','nuvi','clarao','balao','conta','arco','estre','et','letra','dica','gCam','gCha','gEsp','ovni2','fogE','desce','ceu','luz','gpe','jesus','maos','biblia'])show(i,false);biblia=temBand=false}
 const show=(id,on)=>{const v=on?'':'none',e=$(id).style;if(e.display!==v)e.display=v};
 function pintaRig({rig,x,y,s,d,sq,lean,g,hold,cam},now,f){
@@ -673,18 +673,22 @@ function pintaMaca(cam,W,now){camQ=cam;const a=now-arvT,b=now-macaT,on=!macaFoi&
  const e=now%1.5/1.5;tf('macaE',`translate(${-22+e*14} ${-20-e*6}) rotate(${e*160}) scale(${Math.sin(e*Math.PI)*1.25+.01})`)}
 function naMaca(X0,Y0){if(rot!=='bola'||macaFoi||pedeMaca||semBola||pedeLua||pedeJ||tipo==='chuva'||typeof Macieira==='undefined'||ct<2.9||ct>8.1)return false;
  const W=innerWidth/rk,[mx,my]=macaXY(W);if(Math.hypot(X0/rk-mx,Y0/rk-my)>66)return false;
- pedeMaca=true;macaT=arvT=performance.now()/1000;X.brilha();for(let i=0;i<10;i++)bit(mx*rk,my*rk,130);return true}
+ pedeMaca=true;somIda(true);macaT=arvT=performance.now()/1000;X.brilha();for(let i=0;i<10;i++)bit(mx*rk,my*rk,130);return true}
 const FOLHA=`<svg width="40" height="28" viewBox="-24 -16 48 32" style="display:block"><path d="M-20 4Q-6-18 20-8 10 16-20 4z" fill="#6cc24a" stroke="${L}" stroke-width="4" stroke-linejoin="round"/></svg>`;
 function folhas(x,y,n){for(let i=0;i<n;i++){const a=R()*6.3,k=60+R()*110;fly(FOLHA,x*rk,y*rk,p=>[{transform:p(0,0,.4,R()*200)},{transform:p(Math.cos(a)*k,Math.sin(a)*k*.7,1.1,R()*360),offset:.35},{transform:p(Math.cos(a)*k*1.2+R()*50-25,220+R()*120,.8,R()*700),opacity:0}],1200+R()*500)}}
 const pirata=on=>{for(const i of['gCam','gCha','gEsp'])show(i,on);show('gBab',!on)};
 const soQuintal=()=>{for(const i of['rig','vento','astro','balao','conta','fog','band','splat','senta','estr','bolaC','iris'])show(i,false);show('fora',true);tf('porta','translate(70 0) scale(1 1) translate(-70 0)')};
 const pertoArv=(k,W)=>{const z=mix(1,.11,k),cx=mix(W/2,macaXY(W)[0]+6,Math.min(1,k*1.15)),cy=mix(400,366,Math.min(1,k*1.15));$('cena').setAttribute('viewBox',`${cx-W*z/2} ${cy-400*z} ${W*z} ${800*z}`)};
 // ida em casa para vestir a roupa: ocupa VEST segundos antes do pulo na árvore
+// música enviada pelo dono do jogo: do clique na maçã até o gato entrar na árvore
+let mIda=null;
+function somIda(on){const b=bufs[FILES.indexOf('maca_ida')];if(!ctx)return;if(on){if(mIda||!b)return;const s=ctx.createBufferSource(),q=ctx.createGain();s.buffer=b;s.loop=true;q.gain.value=1.3;s.connect(q).connect(ctx.destination);s.start();mIda={s,q}}
+ else if(mIda){mIda.q.gain.setTargetAtTime(0,ctx.currentTime,.1);try{mIda.s.stop(ctx.currentTime+.6)}catch{}mIda=null}}
 const VEST=4.35,SAN=()=>[[392,0,.2],[523,.17,.2],[587,.34,.12],[523,.46,.12],[440,.58,.2],[523,.78,.34]].forEach(([f,a,n])=>{uivo(a,n,f,f,.07,7,5,'sawtooth');note(f/2,a,n*.8,.12,'triangle')});
 const MAC=[[0,()=>{setFace(OOH);sOoh();preparaMacieira();Macieira.abreSons()}],[.6,()=>{hush();X.ideia();setFace(FACES[0])}],[1,()=>{X.passos(14);sCorre(1.04)}],[1.75,()=>X.range()],[2.4,()=>X.bate()],
  [2.5,()=>X.bagunca()],[2.65,()=>voa(0,BX,470)],[2.9,()=>voa(1,BX,430)],[3.15,()=>voa(2,BX,470)],[3.4,()=>voa(3,BX,430)],
- [3.75,()=>{hush();X.bate();X.tada();puffs(BX,640,1.5,10);setFace(FACES[3])}],[4.15,()=>{note(1976,0,.7,.12,'triangle',2093);note(3136,.03,.5,.06,'sine')}],[4.85,()=>{SAN();setFace(FACES[0])}],...[4.85,5.12,5.39,5.66,5.93].map(a=>[a,()=>X.pulo()]),[2.2+VEST,()=>{X.pulo();X.sobe();setFace(FACES[3])}],
- [2.95+VEST,()=>{const{W}=geo(),[x,y]=macaXY(W);arvT=performance.now()/1000;macaFoi=true;folhas(x,y,20);ruido(0,.5,.4,3200,900,'bandpass',.6);sBoing(2)}],[3.35+VEST,()=>{arvT=performance.now()/1000;ruido(0,.35,.25,3600,1200,'bandpass',.6)}]];
+ [3.75,()=>{hush();X.bate();X.tada();puffs(BX,640,1.5,10);setFace(FACES[3])}],[4.15,()=>{note(1976,0,.7,.12,'triangle',2093);note(3136,.03,.5,.06,'sine')}],[4.85,()=>{if(!mIda)SAN();setFace(FACES[0])}],...[4.85,5.12,5.39,5.66,5.93].map(a=>[a,()=>X.pulo()]),[2.2+VEST,()=>{X.pulo();X.sobe();setFace(FACES[3])}],
+ [2.95+VEST,()=>{somIda(false);const{W}=geo(),[x,y]=macaXY(W);arvT=performance.now()/1000;macaFoi=true;folhas(x,y,20);ruido(0,.5,.4,3200,900,'bandpass',.6);sBoing(2)}],[3.35+VEST,()=>{arvT=performance.now()/1000;ruido(0,.35,.25,3600,1200,'bandpass',.6)}]];
 // vê a maçã, corre em casa, veste a roupa de pirata, volta e pula dentro das folhas
 function cenaMaca(dt,now){rt+=dt;const T=rt,t=T-VEST,{W,S1}=geo(),s=S1*1.02,f=Math.max(0,S.fat.x);toca(MAC);soQuintal();
  const vai=ease(seg(T,.95,2.1)),vem=seg(T,4.85,6.2),cam=Math.max(0,(T<2.4?mix(PLAY,BX,vai):mix(BX,PLAY,ease(vem)))-W/2);quintal(cam,W,now,0);
