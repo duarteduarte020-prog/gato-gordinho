@@ -214,7 +214,7 @@ const GUARDA=['gato-xp','gato-bum','gato-bonus','gato-idas'];
 function salva(){if(window.Celular&&Celular.guardar)for(const k of GUARDA)try{const v=localStorage.getItem(k);if(v)Celular.guardar(k,v)}catch{}}
 if(window.Celular&&Celular.ler)for(const k of GUARDA)try{const v=Math.max(parseInt(Celular.ler(k))||0,parseInt(localStorage.getItem(k))||0);if(v)localStorage.setItem(k,v)}catch{}
 setInterval(salva,2500);
-const VERSAO=19; // preenchido ao publicar
+const VERSAO=20; // preenchido ao publicar
 // mostra a versão ao abrir e aplica a novidade sozinho, quando ninguém está tocando
 if(window.Celular&&Celular.estado){let fim=Date.now()+9000;$('ver').style.display='block';
  setInterval(()=>{let e='';try{e=Celular.estado()}catch{}if(e.startsWith('buscando')||e.startsWith('baixando'))fim=Date.now()+6000;
@@ -676,17 +676,28 @@ function folhas(x,y,n){for(let i=0;i<n;i++){const a=R()*6.3,k=60+R()*110;fly(FOL
 const pirata=on=>{for(const i of['gCam','gCha','gEsp'])show(i,on);show('gBab',!on)};
 const soQuintal=()=>{for(const i of['rig','vento','astro','balao','conta','fog','band','splat','senta','estr','bolaC','iris'])show(i,false);show('fora',true);tf('porta','translate(70 0) scale(1 1) translate(-70 0)')};
 const pertoArv=(k,W)=>{const z=mix(1,.11,k),cx=mix(W/2,macaXY(W)[0]+6,Math.min(1,k*1.15)),cy=mix(400,366,Math.min(1,k*1.15));$('cena').setAttribute('viewBox',`${cx-W*z/2} ${cy-400*z} ${W*z} ${800*z}`)};
-const MAC=[[0,()=>{setFace(OOH);sOoh();preparaMacieira();Macieira.abreSons()}],[.85,()=>{hush();X.pof();X.tada();const{W,S1}=geo();puffs(W/2,CHAO-90*S1,1.5,12);setFace(FACES[0])}],[1.45,()=>{note(1976,0,.7,.12,'triangle',2093);note(3136,.03,.5,.06,'sine')}],[2.2,()=>{X.pulo();X.sobe();setFace(FACES[3])}],
- [2.95,()=>{const{W}=geo(),[x,y]=macaXY(W);arvT=performance.now()/1000;macaFoi=true;folhas(x,y,20);ruido(0,.5,.4,3200,900,'bandpass',.6);sBoing(2)}],[3.35,()=>{arvT=performance.now()/1000;ruido(0,.35,.25,3600,1200,'bandpass',.6)}]];
-// vê a maçã, vira pirata e pula dentro das folhas
-function cenaMaca(dt,now){rt+=dt;const t=rt,{W,S1}=geo(),s=S1*1.02;toca(MAC);soQuintal();const cam=Math.max(0,PLAY-W/2);quintal(cam,W,now,0);
- const x0=PLAY-cam,[mx,my]=macaXY(W),pir=t>=.95;pirata(pir);
- pintaRig({rig:t<.95,x:PLAY,y:CHAO,s:S1,d:mx<x0?-1:1,sq:t<.3?.12*Math.sin(t*20):0,lean:0,g:'pe',hold:false,cam},now,Math.max(0,S.fat.x));
- if(bola0){const u=seg(t,0,.45),q=seg(t,.45,.7);show('bolaC',true);tf('bolaC',`translate(${mix(bola0[0],PLAY+118*S1,u)-cam} ${mix(bola0[1],CHAO-10,u*u)-Math.sin(q*3.14)*26}) rotate(${u*240}) scale(${S1*.62})`)}
- if(t>.08&&t<.85){show('conta',true);$('conta').textContent='!';tf('conta',`translate(${x0+(mx<x0?-60:60)} ${CHAO-300*S1}) rotate(10) scale(${.6*Math.min(1,(t-.08)*7)})`)}
- if(pir&&t<2.98){const agacha=ease(seg(t,1.95,2.15)),u=seg(t,2.2,2.95),nasce=Math.exp(-(t-.95)*6)*Math.cos((t-.95)*20)*.35,pose=ease(seg(t,1.2,1.45))*(1-ease(seg(t,1.9,2.1)));
-  gatoPe(mix(x0,mx,u),mix(CHAO,my+90*s*(1-u*.4),u)-4*70*u*(1-u)-Math.abs(Math.sin(seg(t,1.2,1.6)*3.14))*46,s*mix(1,.62,u),{b:mix(18,-46,pose),b2:mix(12,34,Math.max(pose,u?1:0)),p:u?34:0,sq:nasce+agacha*(u?0:.2)-(u?.08:0),rt:u?(mx<x0?-1:1)*u*360:0});
-  if(pose>.9&&t<1.85){show('estr',true);const px=x0+188*s,py=CHAO-322*s;[...$('estr').children].forEach((e,i)=>e.setAttribute('transform',`translate(${px} ${py}) rotate(${i*45+t*160}) scale(${i?.001:1.5*Math.sin(seg(t,1.42,1.85)*3.14)+.01})`))}}
+// ida em casa para vestir a roupa: ocupa VEST segundos antes do pulo na árvore
+const VEST=4.35,SAN=()=>[[392,0,.2],[523,.17,.2],[587,.34,.12],[523,.46,.12],[440,.58,.2],[523,.78,.34]].forEach(([f,a,n])=>{uivo(a,n,f,f,.07,7,5,'sawtooth');note(f/2,a,n*.8,.12,'triangle')});
+const MAC=[[0,()=>{setFace(OOH);sOoh();preparaMacieira();Macieira.abreSons()}],[.6,()=>{hush();X.ideia();setFace(FACES[0])}],[1,()=>{X.passos(14);sCorre(1.04)}],[1.75,()=>X.range()],[2.4,()=>X.bate()],
+ [2.5,()=>X.bagunca()],[2.65,()=>voa(0,BX,470)],[2.9,()=>voa(1,BX,430)],[3.15,()=>voa(2,BX,470)],[3.4,()=>voa(3,BX,430)],
+ [3.75,()=>{hush();X.bate();X.tada();puffs(BX,640,1.5,10);setFace(FACES[3])}],[4.15,()=>{note(1976,0,.7,.12,'triangle',2093);note(3136,.03,.5,.06,'sine')}],[4.85,()=>{SAN();setFace(FACES[0])}],...[4.85,5.12,5.39,5.66,5.93].map(a=>[a,()=>X.pulo()]),[2.2+VEST,()=>{X.pulo();X.sobe();setFace(FACES[3])}],
+ [2.95+VEST,()=>{const{W}=geo(),[x,y]=macaXY(W);arvT=performance.now()/1000;macaFoi=true;folhas(x,y,20);ruido(0,.5,.4,3200,900,'bandpass',.6);sBoing(2)}],[3.35+VEST,()=>{arvT=performance.now()/1000;ruido(0,.35,.25,3600,1200,'bandpass',.6)}]];
+// vê a maçã, corre em casa, veste a roupa de pirata, volta e pula dentro das folhas
+function cenaMaca(dt,now){rt+=dt;const T=rt,t=T-VEST,{W,S1}=geo(),s=S1*1.02,f=Math.max(0,S.fat.x);toca(MAC);soQuintal();
+ const vai=ease(seg(T,.95,2.1)),vem=seg(T,4.85,6.2),cam=Math.max(0,(T<2.4?mix(PLAY,BX,vai):mix(BX,PLAY,ease(vem)))-W/2);quintal(cam,W,now,0);
+ const x0=PLAY-cam,[mx,my]=macaXY(W);pirata(T>=3.7);
+ if(bola0){const u=seg(T,0,.45),q=seg(T,.45,.7);show('bolaC',true);tf('bolaC',`translate(${mix(bola0[0],PLAY+118*S1,u)-cam} ${mix(bola0[1],CHAO-10,u*u)-Math.sin(q*3.14)*26}) rotate(${u*240}) scale(${S1*.62})`)}
+ if(T>.08&&T<.85){show('conta',true);$('conta').textContent='!';tf('conta',`translate(${x0+(mx<x0?-60:60)} ${CHAO-300*S1}) rotate(10) scale(${.6*Math.min(1,(T-.08)*7)})`)}
+ // corre para casa e entra
+ if(T<2.32){const j=seg(T,1.95,2.3);pintaRig({rig:true,x:mix(PLAY,BX+10,vai),y:mix(CHAO,648,seg(T,1.6,2.1)),s:S1*mix(1,.62,j),d:-1,sq:T<.3?.12*Math.sin(T*20):0,lean:T<.95?-5:8,g:T<.95?'pe':'corre',hold:false,cam},now,f)}
+ const po=ease(seg(T,1.7,1.95))-seg(T,2.32,2.4)+seg(T,3.72,3.8)-ease(seg(T,5.2,5.5)),bg=T>2.45&&T<3.75?Math.sin(T*26):0;
+ tf('porta',`translate(70 0) scale(${1-.86*Math.max(0,Math.min(1,po))} 1) translate(-70 0)`);tf('casa',bg?`translate(128 634) rotate(${bg*1.6}) scale(${1+bg*.035} ${1-bg*.045}) translate(-128 -634)`:'');
+ // aparece na porta de espada erguida e volta saltitando
+ if(T>=3.75&&T<6.2){const pose=ease(seg(T,3.95,4.15))*(1-ease(seg(T,4.65,4.85))),n=Math.exp(-(T-3.75)*6)*Math.cos((T-3.75)*20)*.35,k=vem>0&&vem<1?Math.abs(Math.sin(vem*5*Math.PI)):0,px=mix(BX,PLAY,vem)-cam,py=mix(650,CHAO,Math.min(1,vem*3)),ss=s*mix(.86,1,Math.min(1,vem*3));
+  gatoPe(px,py-k*52,ss,{b:mix(18,-46,pose)-k*30,b2:mix(12,34,pose)+k*26,p:k*24,sq:n+(vem?.1-k*.17:0),rt:vem?Math.sin(vem*5*Math.PI*1)*7:0});
+  if(pose>.9){show('estr',true);[...$('estr').children].forEach((e,i)=>e.setAttribute('transform',`translate(${px+188*ss} ${py-322*ss}) rotate(${i*45+T*160}) scale(${i?.001:1.5*Math.sin(seg(T,4.15,4.62)*3.14)+.01})`))}}
+ else if(T>=6.2&&t<2.98){const agacha=ease(seg(t,1.95,2.15)),u=seg(t,2.2,2.95);
+  gatoPe(mix(x0,mx,u),mix(CHAO,my+90*s*(1-u*.4),u)-4*70*u*(1-u),s*mix(1,.62,u),{b:18,b2:mix(12,34,u?1:0),p:u?34:0,sq:agacha*(u?0:.2)-(u?.08:0),rt:u?(mx<x0?-1:1)*u*360:0})}
  else show('gpe',false);
  const k=ease(seg(t,3.35,4.05));if(k>0)pertoArv(k,W);
  if(t>4.05&&ri===MAC.length){ri++;Promise.all([preparaMacieira(),Macieira.abreSons()]).then(()=>{if(rot!=='maca')return;show('gpe',false);show('bolaC',false);game.classList.add('missao');mode='missao';fx.textContent='';
