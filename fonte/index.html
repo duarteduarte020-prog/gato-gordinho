@@ -203,6 +203,7 @@ body{background:var(--wall);color:var(--line);font:800 22px/1 "Baloo 2","Trebuch
 </div>
 <script src="missao.js"></script>
 <script src="macieira.js"></script>
+<script src="mundos.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),game=$('game'),fx=$('fx'),R=Math.random,PER=10; // toques por nível
@@ -730,20 +731,20 @@ let cSobe=false;
 const numero=()=>cSobe?cN+1:10-cN;
 function mudaNumero(now){cN++;cT=cDica=now;cPede=false;const k=FILES.indexOf('n_'+numero()),{W}=geo();if(ctx&&bufs[k])play(k,1);setFace(cN%3===2?FACES[7]:FACES[0]);if(cN){for(let i=0;i<9;i++)bit(W/2*rk,330*rk,170);puffs(W/2,700,1.1+cN*.1,5);note(400+cN*45,0,.1,.08,'sine',620+cN*60)}}
 function contagem(now){
- if(cN<0){cSobe=cVez%2===1;cVez++;try{localStorage.setItem('gato-conta',cVez)}catch{}cRuido=now+.8;mudaNumero(now)}
+ if(cN<0){cSobe=cVez%2===1;cVez++;preparaMundos().then(()=>Mundos.aquece());try{localStorage.setItem('gato-conta',cVez)}catch{}cRuido=now+.8;mudaNumero(now)}
  if(now>cRuido){cRuido=now+1.4;ruido(0,1.6,.05+cN*.008,120,260,'lowpass',1,.5)}
  if(cN>=9){if(now-cT>1.3){cFim=true;rt=9.59}}else if(cPede&&now-cT>1)mudaNumero(now)}
 // toque rápido demais não se perde: o número muda assim que o áudio anterior acabar de falar
 function clicaNumero(){if(cN<0||cN>=9)return;const now=performance.now()/1000;if(now-cT>1)mudaNumero(now);else cPede=true}
 function pintaNumero(now,W){const v=now-cT,z=1+.7*Math.exp(-v*11)+Math.sin(now*4)*.03;show('conta',true);const c=$('conta');c.textContent=numero();c.setAttribute('fill',NCOR[cN%7]);tf('conta',`translate(${W/2} 370) scale(${z}) rotate(${(cN%2?6:-6)+Math.sin(now*3)*2})`);
  const d=cN<9&&now-cDica>3;show('dica',d);if(d){const q=now*1.6%1;tf('dica',`translate(${W/2+46} 560) scale(${1.15-Math.sin(now*6)*.12})`);$('dicaC').setAttribute('r',20+q*40);$('dicaC').setAttribute('opacity',1-q)}}
-let temBand=false,missaoOk=false,pedeMissao=false,pausaLua=false,fogP=null,desT=0,desP=null,desI=0;
+let terP=null,temBand=false,missaoOk=false,pedeMissao=false,pausaLua=false,fogP=null,desT=0,desP=null,desI=0;
 let clan=false,espiou=false,es=0,ei=0,etTap=-9,ovP=null,ovMorto=[false,false];
 const LUA=[[0,()=>{X.anoitece();setFace(OOH)}],[.8,()=>X.grilo()],[1.15,()=>{X.ideia();setFace(FACES[0])}],[1.4,()=>{X.pof();puffs(geo().W/2+190,700,2,8)}],[2.05,()=>{X.passos(14);sCorre(1.04)}],[2.95,()=>X.range()],[3.5,()=>X.bate()],
  [3.65,()=>X.bagunca()],[3.8,()=>voa(0,BX,470)],[4.1,()=>voa(1,BX,430)],[4.35,()=>voa(2,BX,470)],[4.6,()=>voa(3,BX,430)],[4.8,()=>voa(1,BX,450)],
  [5.1,()=>{X.bate();X.tada();setFace(FACES[0])}],[5.8,()=>X.pulo()],[6.15,()=>X.pulo()],[6.5,()=>X.pulo()],[6.85,()=>X.pulo()],[7.2,()=>uivo(0,.55,300,900,.16,4,8)],[7.8,()=>X.clanque()],
  [8.1,()=>{X.bipe();ruido(0,1.6,.16,120,260,'lowpass',1,.5)}],[9.6,()=>{X.vai();X.motor(1.9);setFace(OOH);puffs(geo().W/2,700,2.4,14)}],[10,()=>puffs(geo().W/2,700,2.2,10)],
- [11.3,()=>{X.espaco();setFace(FACES[0])}],[12.1,()=>X.ovni()],[13.75,()=>X.desce()],[14.95,()=>{X.pousa();puffs(LX(),660,1.8,9)}],
+ [11.3,()=>{X.espaco();setFace(FACES[0])}],[12.1,()=>X.ovni()],[13.75,()=>X.desce()],[14.95,()=>{if(typeof Mundos!=='undefined')Mundos.esquece();X.pousa();puffs(LX(),660,1.8,9)}],
  [15.3,()=>{X.clanque();X.puloLua()}],[16.15,()=>X.puloLua()],[16.9,()=>X.puloLua()],[17.6,()=>X.puloLua()],[18.62,()=>{X.finca();puffs(BXL(),660,1,5)}],
  [18.95,()=>{X.vitoria();setFace(FACES[7]);const W=geo().W;for(let i=0;i<26;i++){const a=R()*6.3,k=120+R()*160;fly(`<svg width="18" height="18" viewBox="0 0 18 18" style="display:block"><rect x="2" y="4" width="14" height="10" fill="${['#1fa34a','#ffdf2b','#2446b0','#fff'][i%4]}" stroke="${L}" stroke-width="2.500"/></svg>`,(BXL()-60)*rk,330*rk,p=>[{transform:p(0,0,.3)},{transform:p(Math.cos(a)*k,Math.sin(a)*k*.7,1.2,200),offset:.4},{transform:p(Math.cos(a)*k*1.2,210,.9,600),opacity:.2}],2200+R()*600)}}],
  [19.7,()=>X.et()],[20.65,()=>{setFace(FACES[0]);X.puloLua()}],[21.35,()=>X.puloLua()],[22,()=>X.puloLua()],[22.45,()=>X.clanque()],[22.6,()=>{X.motor(1.1);X.sobe();puffs(LX(),660,2,10)}],
@@ -755,7 +756,7 @@ const hops=(u,n)=>Math.abs(Math.sin(u*n*Math.PI));
 const ESPIA=[[0,()=>X.et()],...[.55,.8,1.05,1.75,2,2.25].map((a,i)=>[a,()=>X.pizz(i)]),[1.2,()=>X.psiu()],[2.45,()=>X.espreme()],[3.15,()=>X.clanque()]];
 const etLX=()=>{const W=geo().W;return mix(LX(),BXL()-(W<700?72:130),.55)};
 function lua(dt,now){let esp2=false;
- if(clan&&!espiou&&rt+dt>=22.52){rt=22.519;es+=dt;esp2=true;while(ei<ESPIA.length&&es>=ESPIA[ei][0])ESPIA[ei++][1]();if(es>=3.5)espiou=true}else if(!cFim&&rt<9&&rt+dt>=ESPERA){rt=ESPERA;contagem(now)}else rt+=dt;
+ if(clan&&!espiou&&rt+dt>=22.52){rt=22.519;es+=dt;esp2=true;while(ei<ESPIA.length&&es>=ESPIA[ei][0])ESPIA[ei++][1]();if(es>=3.5)espiou=true}else if(!cFim&&rt<9&&rt+dt>=ESPERA){rt=ESPERA;contagem(now)}else rt+=dt*(rt>=11.6&&rt<13.3&&!clan&&typeof Mundos!=='undefined'?.5:1);
  const t=rt,{W,S1,f}=geo();toca(LUA);
  const ini=t<11.25,esp=t>=11.25&&t<13.7||t>=23.4&&t<E0,sol=t>=13.7&&t<23.4,fim=t>=E0,sA=S1*.72,FS=S1*1.12,chao=690;
  for(const i of['rig','vento','bolaC','astro','balao','conta','fog','band','splat','senta','estr','et'])show(i,false);show('fogE',clan&&espiou);
@@ -790,6 +791,7 @@ function lua(dt,now){let esp2=false;
  if(esp){const vai=t<20,u=vai?seg(t,11.25,13.6):seg(t,23.4,E0),g=W<700?1:1.5,P0=[W*.08,860],P1=[W*.92,150],A=vai?P0:P1,B=vai?P1:P0,x=mix(A[0],B[0],u),y=mix(A[1],B[1],u)+Math.sin(t*6)*12,an=Math.atan2(B[0]-A[0],-(B[1]-A[1]))*57.3;
   $('es3').setAttribute('opacity',.6+.4*Math.sin(now*5));$('es4').setAttribute('opacity',.6-.4*Math.sin(now*5));
   tf('terraE',`translate(${W*.16} 730) rotate(${now*12%360}) scale(${1.5*g*(vai?mix(1,.7,u):mix(.7,1.15,u))})`);tf('luaE',`translate(${W*.86} 250) scale(${.95*g*(vai?mix(.8,1.25,u):mix(1.25,.8,u))})`);
+  terP=vai?{x:W*.16,y:730,r:150*g*mix(1,.7,u)}:null;if(terP&&typeof Mundos!=='undefined'){const z=1.5*g*mix(1,.7,u)*(1+.06*Math.sin(now*7));tf('terraE',`translate(${terP.x} ${terP.y}) rotate(${now*12%360}) scale(${z})`)}
   const v=seg(u,.06,.96),pv=vai?0:1;ovP=ovMorto[pv]?null:[mix(-60,W+60,vai?v:1-v),330+Math.sin(t*4)*30+(vai?0:120),pv];show('ovni',!!ovP);if(ovP)tf('ovni',`translate(${ovP[0]} ${ovP[1]}) rotate(${Math.sin(t*5)*12}) scale(${W<700?1:1.35})`);
   fogP=vai?{x,y,s:W<700?.42:.55,a:an+Math.sin(t*5)*4}:null;if(pedeMissao&&vai&&u>.16){pedeMissao=false;comecaDesvio();return desvio(0,now)}
   foguete(x+Math.sin(now*60)*1.5,y,(W<700?.42:.55),an+Math.sin(t*5)*4,1.2,1,now);
@@ -870,8 +872,10 @@ function toqueCena(X0,Y0){if(mode!=='cena')return;const now=performance.now()/10
  if(cN>=0&&!cFim)return clicaNumero();
  // foguete a caminho da Lua: abre a missão secreta (também vale tocar enquanto ele decola)
  if(!missaoOk&&typeof Missao!=='undefined'){const o=ovP?Math.hypot(x-ovP[0],y-ovP[1]):999;
-  if(rt>=11.25&&rt<13.5&&fogP){const a=fogP.a*Math.PI/180,d=Math.hypot(x-fogP.x-Math.sin(a)*165*fogP.s,y-fogP.y+Math.cos(a)*165*fogP.s);if(d<112&&d<o)return comecaDesvio()}
+  if(rt>=11.25&&rt<13.5&&fogP){const a=fogP.a*Math.PI/180,d=Math.hypot(x-fogP.x-Math.sin(a)*165*fogP.s,y-fogP.y+Math.cos(a)*165*fogP.s);if(naTerra(x,y,d))return comecaMundos();if(d<112&&d<o)return comecaDesvio()}
   else if(rt>=9.7&&rt<11.25&&Math.abs(x-innerWidth/rk/2)<115&&y<740){pedeMissao=true;X.brilha();for(let i=0;i<10;i++)bit(X0,Y0,130);return}}
+
+ if(rt>=11.25&&rt<13.6&&!(ovP&&Math.hypot(x-ovP[0],y-ovP[1])<80)&&naTerra(x,y,999))return comecaMundos();
  if(ovP&&(rt>=11.25&&rt<13.7||rt>=23.4&&rt<E0)&&Math.hypot(x-ovP[0],y-ovP[1])<105){const[a,b,i]=ovP;ovMorto[i]=true;ovP=null;X.explode();vibra();const px=a*rk,py=b*rk;
   for(let k=0;k<8;k++){const an=k*.8;fly(PUFF(k%2?'#fff':'#c9f7b0'),px,py,p=>[{transform:p(0,0,.2)},{transform:p(Math.cos(an)*80,Math.sin(an)*70,.95),offset:.35},{transform:p(Math.cos(an)*120,Math.sin(an)*90-20,0)}],1100)}
   for(let k=0;k<16;k++)bit(px,py,190);fly(BUM,px,py,p=>[{transform:p(0,0,.1,-14)},{transform:p(0,0,.72,5),offset:.2},{transform:p(0,0,.62),offset:.7},{transform:p(0,0,0,12)}],1100);setTimeout(()=>ganha(500,px,py),350);return}
@@ -880,6 +884,12 @@ function toqueCena(X0,Y0){if(mode!=='cena')return;const now=performance.now()/10
 /* ---------- entrada e saída da missão espacial (missao.js) ---------- */
 function cabecaSVG(f){const c=$('head').cloneNode(true);c.removeAttribute('transform');const q=i=>c.querySelector('#'+i);for(const i of['eyes','earL','earR'])q(i).removeAttribute('transform');q('eyes').innerHTML=({feliz:FACES[0],susto:SUSTO,amor:FACES[5],pirata:NORMAL,tonto:DIZZY}[f]).e;
  q('lagr').remove();q('soot').remove();q('bolha').remove();q('tout').style.display='none';const a=f==='susto'?`M-22 0Q0 6 22 0Q24 40 0 42Q-24 40 -22 0Z`:`M-42 0Q0 9 42 0C44 38 -44 38 -42 0Z`;q('mp').setAttribute('d',a);q('mcp').setAttribute('d',a);q('mo').setAttribute('d','');q('tg').setAttribute('cy',28);q('tg').style.display=q('tooth').style.display='';return new XMLSerializer().serializeToString(c)}
+/* ---------- entrada e saída dos mundos (mundos.js) ---------- */
+let mundosProntos=null;
+const naTerra=(x,y,d)=>{if(!terP||typeof Mundos==='undefined')return false;const e=Math.hypot(x-terP.x,y-terP.y);return e<terP.r+14&&(d>70||e<d)};
+const preparaMundos=()=>mundosProntos||(mundosProntos=Mundos.prepara({abre:f=>bruto(f).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))),note,ruido,uivo,X,ctx:()=>ctx,acorda:wake,cabeca:cabecaSVG,foguete:new XMLSerializer().serializeToString($('fogC')).replace(/ id="[^"]*"/,'')}));
+function comecaMundos(){preparaMundos();hush();vibra();const f=fogP||{x:60,y:700,s:.42,a:0};mode='missao';fx.textContent='';game.classList.add('missao');
+ Mundos.comeca({terra:terP,foguete:f,volta(){game.classList.remove('missao');mode='cena';rot='lua';rt=Math.max(rt,12.7);ri=LUA.findIndex(c=>c[0]>=rt);setFace(FACES[0]);ultima=performance.now()/1000;X.espaco();lua(0,ultima)}})}
 let missaoPronta=null;
 const preparaMissao=()=>missaoPronta||(missaoPronta=Missao.prepara({abre:f=>bruto(f).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))),note,ruido,uivo,vibra,ctx:()=>ctx,cabeca:cabecaSVG,foguete:new XMLSerializer().serializeToString($('fogC'))}));
 function comecaDesvio(){$('conta').setAttribute('fill','#ffe34d');missaoOk=true;desP=fogP;desT=desI=0;rot='desvio';preparaMissao();hush();setFace(OOH);X.freia();sBoing(3);vibra();for(let i=0;i<14;i++)bit(fogP.x*rk,(fogP.y-60)*rk,150)}
@@ -997,5 +1007,6 @@ document.addEventListener('visibilitychange',()=>{salva();ultima=performance.now
 setFace(NORMAL);hud();requestAnimationFrame(frame);
 if(typeof Missao!=='undefined')setTimeout(preparaMissao,4000);
 if(typeof Macieira!=='undefined')setTimeout(preparaMacieira,6500);
+if(typeof Mundos!=='undefined')setTimeout(preparaMundos,8000);
 }
 </script></body></html>
