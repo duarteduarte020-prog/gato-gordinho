@@ -2,7 +2,7 @@
    O jogo principal só usa Missao.prepara (uma vez), Missao.comeca (entrada) e recebe volta()/fim() (saída). */
 const Missao=(()=>{
 'use strict';
-const DUR=120,CHEGA=106.5,LUTA=110,VIDAS=10;
+const DUR=60,CHEGA=47.5,LUTA=51,VIDAS=10;
 const R=Math.random,TAU=Math.PI*2,mix=(a,b,k)=>a+(b-a)*k,lim=(v,a,b)=>v<a?a:v>b?b:v,seg=(t,a,b)=>lim((t-a)/(b-a),0,1),ease=k=>k*k*(3-2*k);
 const mola=t=>t>1.2?1:1-Math.exp(-t*7)*Math.cos(t*15); // cresce passando um pouco do ponto
 let D=null,cv,g,W=400,H=800,K=1,spr={},pronto=null,E=null,raf=0,ultimo=0,dedo=null,lento=0,qual=1,fundo=[];
@@ -148,6 +148,7 @@ function dano(){if(E.inv>0||E.fase!=='jogo')return;E.vidas--;E.inv=2.2;E.treme=.
 
 /* ---------- inimigos ---------- */
 function ini(k,x,y,o={}){if(E.ini.length>=(qual<1?16:24))return;const m=INIM[k];E.ini.push(Object.assign({k,x,y,x0:x,t:0,r:m.r,hp:m.hp*(1+E.n*.085),fl:0,vy:92,am:0,f:1.6,at:0,s:1},o))}
+// t vai de 0 a 120: a missão dura 60 s e passa por todas as etapas de dificuldade no dobro do ritmo
 function onda(t){const q=Math.min(W,820),c=W/2,rx=()=>c+(R()-.5)*(q-110),op=t<30?['d','v','d','z']:t<60?['d','v','z','l','s','o']:t<90?['v','z','l','s','o','t','l','o']:['v','o','z','v'];const o=op[R()*op.length|0];
  if(o==='d'){const n=t<30?3:4,x=rx(),l=R()<.5?-1:1;for(let i=0;i<n;i++)ini('disco',lim(x+l*i*54,c-q/2+50,c+q/2-50),-50-i*42,{am:34,vy:104})}
  else if(o==='v'){const x=lim(rx(),c-q/2+110,c+q/2-110);for(let i=0;i<5;i++)ini('peixe',x+(i-2)*44,-46-Math.abs(i-2)*40,{vy:t<30?125:158})}
@@ -200,12 +201,12 @@ function passo(dt){E.ft+=dt;E.rol+=dt*(E.vel);if(E.caraT>0&&(E.caraT-=dt)<=0)E.c
  else E.vx*=.9;
  if(f==='derrota'){if(!E.calou){E.calou=1;para('fundo',.4);para('laser');ligado=0}if(R()<dt*14)po(E.x+Math.sin(E.ft*3)*26,E.y+E.ft*E.ft*62,(R()-.5)*50,-70,'puff',.7,.5,.7);if(E.ft>2&&!E.mostrou){E.mostrou=1;E.cb.volta(false)}if(E.ft>2)cv.style.opacity=1-seg(E.ft,2.05,2.6);if(E.ft>2.65)sai(false);return}
  if(f==='jogo'){E.t+=dt;const t=E.t;atira(dt);
-  if(t<CHEGA-2){E.prox-=dt;if(E.prox<=0){onda(t);E.prox=t<30?mix(2.1,1.6,t/30):t<60?1.55:t<90?1.22:1.5}}
+  if(t<CHEGA-2){E.prox-=dt;if(E.prox<=0){onda(t*2);E.prox=t<15?mix(2.1,1.6,t/15):t<30?1.55:t<45?1.22:1.5}}
   if(t>CHEGA-3.2&&!E.alerta){E.alerta=1;V.alerta();diz('ALERTA! NAVE GIGANTE!','#ff5f6d',2.6,W<700?32:46)}
   if(t>=CHEGA&&!E.chefe){criaChefe();E.ini.forEach(e=>e.vy=320)}
   if(t>=LUTA&&!E.luta){E.luta=1;diz('ACERTE OS OLHOS!','#ffe34d',1.3,W<700?36:48);E.mi=0}
-  // presentes: um por vez (dois se estiver atrasado); o que escapa volta logo
-  E.upT-=dt;if(E.upT<=0&&t<LUTA-1&&E.n+E.ups.length<FILA.length&&E.ups.length<(E.n<t/3.9-1||t>70?2:1)){const k=FILA[E.n+E.ups.length];E.ups.push({k,x:lim(W/2+(R()-.5)*Math.min(W,700)*.7,60,W-60),y:-50,t:0});E.upT=t>70?1.2:1.9}
+  // presentes: dois por vez (três se estiver atrasado); o que escapa volta logo
+  E.upT-=dt;if(E.upT<=0&&t<LUTA-1&&E.n+E.ups.length<FILA.length&&E.ups.length<(E.n<t/1.75-1||t>33?3:2)){const k=FILA[E.n+E.ups.length];E.ups.push({k,x:lim(W/2+(R()-.5)*Math.min(W,700)*.7,60,W-60),y:-50,t:0});E.upT=t>33?.75:1.05}
   if(t>=DUR&&E.fase==='jogo'){E.fase='super';E.ft=0;E.ruins.length=0;E.meus.length=0;diz('SUPER RAIO!','#ff7ad9',1.3,W<700?46:60);V.evolui();E.n0=1}}
  if(E.fase==='super'){const b=E.chefe,k=Math.floor((E.ft-.45)/.34);for(let i=0;i<=Math.min(3,k);i++)if(!b.ol[i].m)feriuOlho(b.ol[i],1e9,b.x,b.y);E.treme=.2;if(b.ol.every(o=>o.m)&&E.ft>1.9)venceu()}
  if(E.chefe)chefe(dt);
@@ -224,7 +225,7 @@ function passo(dt){E.ft+=dt;E.rol+=dt*(E.vel);if(E.caraT>0&&(E.caraT-=dt)<=0)E.c
  // inimigos
  for(let i=E.ini.length;i--;){const e=E.ini[i];e.t+=dt;e.fl=Math.max(0,e.fl-dt*8);
   if(e.cai&&e.t>1.3){e.vy=Math.min(330,e.vy+260*dt);e.x+=lim(E.x-e.x,-95,95)*dt}else e.x=e.am?lim(e.x0+Math.sin(e.t*e.f)*e.am,e.r,W-e.r):e.x;
-  e.y+=e.vy*dt;if(e.at&&e.y>20&&e.y<470){e.ta=(e.ta===undefined?.7:e.ta)-dt;if(e.ta<=0){e.ta=e.at*(E.t<60?1.15:1);const a=mira(e.x,e.y),v=E.t<60?135:160;if(e.k==='tanque')for(const d of[-.5,-.25,0,.25,.5])tiroRuim(e.x,e.y+50,a+d,v);else if(e.k==='siri')for(const d of[-.22,.22])tiroRuim(e.x,e.y+40,a+d,v);else tiroRuim(e.x,e.y+30,a,v)}}
+  e.y+=e.vy*dt;if(e.at&&e.y>20&&e.y<470){e.ta=(e.ta===undefined?.7:e.ta)-dt;if(e.ta<=0){e.ta=e.at*(E.t<30?1.15:1);const a=mira(e.x,e.y),v=E.t<30?135:160;if(e.k==='tanque')for(const d of[-.5,-.25,0,.25,.5])tiroRuim(e.x,e.y+50,a+d,v);else if(e.k==='siri')for(const d of[-.22,.22])tiroRuim(e.x,e.y+40,a+d,v);else tiroRuim(e.x,e.y+30,a,v)}}
   let sai=e.y>H+70;if(e.hp<=0){mata(e);sai=true}else if(E.fase==='jogo'&&Math.hypot(e.x-E.x,e.y-E.y)<e.r*.66+12&&E.inv<=0){dano();if(e.r<50){mata(e);sai=true}}
   if(sai){E.ini[i]=E.ini[E.ini.length-1];E.ini.pop()}}
  for(let i=E.ruins.length;i--;){const p=E.ruins[i];if(!p)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;let s=p.y>H+20||p.y<-40||p.x<-20||p.x>W+20;if(!s&&Math.hypot(p.x-E.x,p.y-E.y)<16&&E.inv<=0){dano();s=true}if(s&&E.ruins.length){E.ruins[i]=E.ruins[E.ruins.length-1];E.ruins.pop()}}

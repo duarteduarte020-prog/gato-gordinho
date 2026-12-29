@@ -215,7 +215,7 @@ const GUARDA=['gato-xp','gato-bum','gato-bonus','gato-idas','gato-conta'];
 function salva(){if(window.Celular&&Celular.guardar)for(const k of GUARDA)try{const v=localStorage.getItem(k);if(v)Celular.guardar(k,v)}catch{}}
 if(window.Celular&&Celular.ler)for(const k of GUARDA)try{const v=Math.max(parseInt(Celular.ler(k))||0,parseInt(localStorage.getItem(k))||0);if(v)localStorage.setItem(k,v)}catch{}
 setInterval(salva,2500);
-const VERSAO=28; // preenchido ao publicar
+const VERSAO=29; // preenchido ao publicar
 // o cachecol muda de cor sozinho a cada versão, para dar para ver que a atualização chegou
 const CACHECOL=['#2f7df0','#ffc91f','#8a4fe0','#2fae4a','#ff5fae','#14bfc4','#e5303c']; // azul, amarelo, roxo, verde, rosa, turquesa, vermelho
 document.documentElement.style.setProperty('--cach',CACHECOL[VERSAO%CACHECOL.length]);
