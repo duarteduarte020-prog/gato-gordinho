@@ -215,7 +215,7 @@ const GUARDA=['gato-xp','gato-bum','gato-bonus','gato-idas','gato-conta'];
 function salva(){if(window.Celular&&Celular.guardar)for(const k of GUARDA)try{const v=localStorage.getItem(k);if(v)Celular.guardar(k,v)}catch{}}
 if(window.Celular&&Celular.ler)for(const k of GUARDA)try{const v=Math.max(parseInt(Celular.ler(k))||0,parseInt(localStorage.getItem(k))||0);if(v)localStorage.setItem(k,v)}catch{}
 setInterval(salva,2500);
-const VERSAO=29; // preenchido ao publicar
+const VERSAO=30; // preenchido ao publicar
 // o cachecol muda de cor sozinho a cada versão, para dar para ver que a atualização chegou
 const CACHECOL=['#2f7df0','#ffc91f','#8a4fe0','#2fae4a','#ff5fae','#14bfc4','#e5303c']; // azul, amarelo, roxo, verde, rosa, turquesa, vermelho
 document.documentElement.style.setProperty('--cach',CACHECOL[VERSAO%CACHECOL.length]);
@@ -887,7 +887,9 @@ function cabecaSVG(f){const c=$('head').cloneNode(true);c.removeAttribute('trans
  q('lagr').remove();q('soot').remove();q('bolha').remove();q('tout').style.display='none';const a=f==='susto'?`M-22 0Q0 6 22 0Q24 40 0 42Q-24 40 -22 0Z`:`M-42 0Q0 9 42 0C44 38 -44 38 -42 0Z`;q('mp').setAttribute('d',a);q('mcp').setAttribute('d',a);q('mo').setAttribute('d','');q('tg').setAttribute('cy',28);q('tg').style.display=q('tooth').style.display='';return new XMLSerializer().serializeToString(c)}
 /* ---------- entrada e saída dos mundos (mundos.js) ---------- */
 let mundosProntos=null;
-const naTerra=(x,y,d)=>{if(!terP||typeof Mundos==='undefined')return false;const e=Math.hypot(x-terP.x,y-terP.y);return e<terP.r+14&&(d>70||e<d)};
+const naTerra=(x,y,d)=>{if(!terP||typeof Mundos==='undefined')return false;const e=Math.hypot(x-terP.x,y-terP.y);return e<terP.r+14||d<112&&fogNaTerra()};
+// enquanto o foguete passa por cima da Terra, tocar nele abre os mundos; o jogo da nave só depois que ele sai de cima
+const fogNaTerra=()=>{const a=fogP.a*Math.PI/180;return Math.hypot(fogP.x+Math.sin(a)*165*fogP.s-terP.x,fogP.y-Math.cos(a)*165*fogP.s-terP.y)<terP.r+40};
 const preparaMundos=()=>mundosProntos||(mundosProntos=Mundos.prepara({abre:f=>bruto(f).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))),note,ruido,uivo,X,ctx:()=>ctx,acorda:wake,cabeca:cabecaSVG,foguete:new XMLSerializer().serializeToString($('fogC')).replace(/ id="[^"]*"/,'')}));
 function comecaMundos(){preparaMundos();hush();vibra();const f=fogP||{x:60,y:700,s:.42,a:0};mode='missao';fx.textContent='';game.classList.add('missao');
  Mundos.comeca({terra:terP,foguete:f,volta(){game.classList.remove('missao');mode='cena';rot='lua';rt=Math.max(rt,12.7);ri=LUA.findIndex(c=>c[0]>=rt);setFace(FACES[0]);ultima=performance.now()/1000;X.espaco();lua(0,ultima)}})}
