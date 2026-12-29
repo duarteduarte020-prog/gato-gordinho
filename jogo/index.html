@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Gato Gordinho</title>
+<!-- avisa o app logo no começo que esta versão abriu: num celular lento, a proteção de 15 s voltava para a versão antiga -->
+<script>try{window.Celular&&Celular.pronto&&Celular.pronto()}catch(e){}</script>
 <meta name="claude:search" content="Jogo infantil de tocar na tela (tap, clicker) para crianças pequenas. Um gatinho bebê laranja e gordinho em desenho 2D mia, faz caretas e pula a cada toque. Cada toque dá XP, enche a barra de nível sem fim e rende moedas de ouro. Tocar no pote de ração faz o gato comer e inchar como balão até estourar em confete e voltar. Tocar no copo faz o gato beber água, dar joia e piscar. Três toques na janela fecham a cortina e o gato dorme no travesseiro; três toques nele o acordam. Segurar o dedo na boca faz ele lamber; cinco toques na bola abrem uma cena animada no quintal. No quintal, dois toques no Sol fazem anoitecer e o gato vai de foguete até a Lua; tocar no foguete abre uma missão espacial secreta de tiro com chefe de quatro olhos; há também dia de chuva e de arco-íris.  Conta toques e estouros. Sem menu.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
@@ -215,7 +217,7 @@ const GUARDA=['gato-xp','gato-bum','gato-bonus','gato-idas','gato-conta'];
 function salva(){if(window.Celular&&Celular.guardar)for(const k of GUARDA)try{const v=localStorage.getItem(k);if(v)Celular.guardar(k,v)}catch{}}
 if(window.Celular&&Celular.ler)for(const k of GUARDA)try{const v=Math.max(parseInt(Celular.ler(k))||0,parseInt(localStorage.getItem(k))||0);if(v)localStorage.setItem(k,v)}catch{}
 setInterval(salva,2500);
-const VERSAO=30; // preenchido ao publicar
+const VERSAO=31; // preenchido ao publicar
 // o cachecol muda de cor sozinho a cada versão, para dar para ver que a atualização chegou
 const CACHECOL=['#2f7df0','#ffc91f','#8a4fe0','#2fae4a','#ff5fae','#14bfc4','#e5303c']; // azul, amarelo, roxo, verde, rosa, turquesa, vermelho
 document.documentElement.style.setProperty('--cach',CACHECOL[VERSAO%CACHECOL.length]);
