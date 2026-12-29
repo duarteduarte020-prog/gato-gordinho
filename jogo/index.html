@@ -215,7 +215,7 @@ const GUARDA=['gato-xp','gato-bum','gato-bonus','gato-idas','gato-conta'];
 function salva(){if(window.Celular&&Celular.guardar)for(const k of GUARDA)try{const v=localStorage.getItem(k);if(v)Celular.guardar(k,v)}catch{}}
 if(window.Celular&&Celular.ler)for(const k of GUARDA)try{const v=Math.max(parseInt(Celular.ler(k))||0,parseInt(localStorage.getItem(k))||0);if(v)localStorage.setItem(k,v)}catch{}
 setInterval(salva,2500);
-const VERSAO=27; // preenchido ao publicar
+const VERSAO=28; // preenchido ao publicar
 // o cachecol muda de cor sozinho a cada versão, para dar para ver que a atualização chegou
 const CACHECOL=['#2f7df0','#ffc91f','#8a4fe0','#2fae4a','#ff5fae','#14bfc4','#e5303c']; // azul, amarelo, roxo, verde, rosa, turquesa, vermelho
 document.documentElement.style.setProperty('--cach',CACHECOL[VERSAO%CACHECOL.length]);
@@ -732,7 +732,7 @@ let cSobe=false;
 const numero=()=>cSobe?cN+1:10-cN;
 function mudaNumero(now){cN++;cT=cDica=now;cPede=false;const k=FILES.indexOf('n_'+numero()),{W}=geo();if(ctx&&bufs[k])play(k,1);setFace(cN%3===2?FACES[7]:FACES[0]);if(cN){for(let i=0;i<9;i++)bit(W/2*rk,330*rk,170);puffs(W/2,700,1.1+cN*.1,5);note(400+cN*45,0,.1,.08,'sine',620+cN*60)}}
 function contagem(now){
- if(cN<0){cSobe=cVez%2===1;cVez++;preparaMundos().then(()=>Mundos.aquece());try{localStorage.setItem('gato-conta',cVez)}catch{}cRuido=now+.8;mudaNumero(now)}
+ if(cN<0){cSobe=cVez%2===1;cVez++;preparaMundos();try{localStorage.setItem('gato-conta',cVez)}catch{}cRuido=now+.8;mudaNumero(now)}
  if(now>cRuido){cRuido=now+1.4;ruido(0,1.6,.05+cN*.008,120,260,'lowpass',1,.5)}
  if(cN>=9){if(now-cT>1.3){cFim=true;rt=9.59}}else if(cPede&&now-cT>1)mudaNumero(now)}
 // toque rápido demais não se perde: o número muda assim que o áudio anterior acabar de falar

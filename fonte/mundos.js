@@ -57,7 +57,8 @@ let carrega=null;
 const PACOTES=null; // preenchido ao publicar
 const LOCAL=PACOTES?'https://mundos.gato/':'';
 const poeJs=a=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=a;s.onload=()=>{s.remove();ok()};s.onerror=()=>{s.remove();no(Error(a))};document.head.append(s)});
-async function desembrulha(n){const q=PACOTES[n];if(!q)throw Error(n);const p=[];for(const a of q.a){await poeJs(a+'.js');const t=atob(window.PACOTE);window.PACOTE='';const b=new Uint8Array(t.length);for(let i=0;i<b.length;i++)b[i]=t.charCodeAt(i);p.push(b)}
+const busca=window.fetch.bind(window);
+async function desembrulha(n){const q=PACOTES[n];if(!q)throw Error(n);const p=[];for(const a of q.a){await poeJs(a+'.js');const d=window.PACOTE;window.PACOTE='';let b;try{b=await(await busca('data:application/octet-stream;base64,'+d)).arrayBuffer()}catch{const t=atob(d);b=new Uint8Array(t.length);for(let i=0;i<b.length;i++)b[i]=t.charCodeAt(i)}p.push(b)}
  const b=new Blob(p);return q.z?new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b.arrayBuffer()}
 let fila=Promise.resolve(); // um pacote por vez: todos usam a mesma variável
 if(PACOTES){const o=window.fetch;window.fetch=function(q,...r){const u=typeof q==='string'?q:q.url||String(q);if(!u.startsWith(LOCAL))return o.call(this,q,...r);
@@ -69,7 +70,8 @@ const AREA=[[14,4,772,516],[20,26,758,492],[14,16,772,512],[14,18,768,506],[50,3
 // o som dos cenários passa por um reforço com limitador: fica alto sem estourar
 const GANHO=2.6;
 function reforca(){const o=AudioNode.prototype.connect,M=new Map();AudioNode.prototype.connect=function(d,...r){if(d instanceof AudioDestinationNode&&d.context!==D.ctx()){let e=M.get(d.context);if(!e){const c=d.context;e=c.createGain();e.gain.value=GANHO;const l=c.createDynamicsCompressor();l.threshold.value=-9;l.knee.value=6;l.ratio.value=16;l.attack.value=.002;l.release.value=.18;o.call(e,l);o.call(l,d);M.set(d.context,e)}return o.call(this,e,...r)}return o.call(this,d,...r)}}
-// o motor é ligado uma vez só; os cenários entram e saem por chamada direta (não depende de foco nem de teclado)
+// o motor só liga na tela de viagem (mVi), que segue animada enquanto ele carrega: ligar antes trava a tela por um instante
+// ele é ligado uma vez só; os cenários entram e saem por chamada direta (não depende de foco nem de teclado)
 let motor=null,cap=-1,pronta=-1,relogio=0,vigia=0,tentou=0;
 function aquece(capa){return motor||(motor=(async()=>{const Q=await ruffle();P=Q.createPlayer();P.style.cssText='width:800px;height:600px;outline:0';cam.append(P);api=P.ruffle();const eu=P;
  const ok=new Promise(r=>api.addFSCommandHandler((c,a)=>{if(eu!==P||c!=='dir')return;if(/^motor\|/.test(a))r();if(/^start\|/.test(a)){const i=cap;setTimeout(()=>{if(i===cap&&i>=0){pronta=i;clearTimeout(vigia);if(E&&E.fase==='cena')chama('som_capa',100)}},150)}}));
@@ -108,13 +110,13 @@ const FC=()=>largo()?[W-105,775,.72]:[W-60,782,.47]; // foguete dentro do cenár
 const LC=()=>largo()?[86,84,.5]:[56,62,.36];
 function vai(fase){E.fase=fase;E.t=0;E.c=0}
 function voa(p,s,seg_=.9){E.de={...E.f};E.pa={x:p[0],y:p[1],s};E.vt=0;E.vd=seg_}
-function comeca({terra,foguete,volta}){prepara(D);medeTela();aquece().catch(()=>{});E={fase:'entra',t:0,c:0,sel:-1,selT:-9,now:0,volta,terra,f:{x:foguete.x,y:foguete.y,s:foguete.s,a:foguete.a||0},vt:1,vd:0,brilho:[...Array(8)].map(()=>0),parado:0,pisca:2,oi:false,px:0,pt:0};
+function comeca({terra,foguete,volta}){prepara(D);medeTela();E={fase:'entra',t:0,c:0,sel:-1,selT:-9,now:0,volta,terra,f:{x:foguete.x,y:foguete.y,s:foguete.s,a:foguete.a||0},vt:1,vd:0,brilho:[...Array(8)].map(()=>0),parado:0,pisca:2,oi:false,px:0,pt:0};
  raiz.style.display='block';ult=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(passo);D.X.freia?.();D.uivo(0,1.1,320,1100,.12,6,18)}
 function sai(){para_ronco(.3);ded=null;cancelAnimationFrame(raf);cala();desliga();el.mVi.style.visibility='hidden';raiz.style.display='none';const v=E.volta;E=null;v()}
 function medeTela(){W=innerWidth/(innerHeight/800);sv.setAttribute('viewBox',`0 0 ${W} 800`)}
 function escolhe(i,now){const [x,y]=lugar(i),o=ORB();E.parado=0;
- if(E.sel===i&&now-E.selT>.35){D.X.ideia();cala();vai('vai');E.alvo=i;voa([x,y],.05,1.05);liga_ronco();clearTimeout(relogio);carregaCena(i);return}
- if(E.sel===i)return;E.sel=i;E.selT=now;E.brilho[i]=now;fala(i);clearTimeout(relogio);relogio=setTimeout(()=>{if(E&&E.fase==='gal'&&E.sel===i)carregaCena(i)},380);D.note(520+i*50,0,.14,.14,'sine',900+i*60);
+ if(E.sel===i&&now-E.selT>.35){D.X.ideia();cala();vai('vai');E.alvo=i;voa([x,y],.05,1.05);liga_ronco();clearTimeout(relogio);if(api)carregaCena(i);return}
+ if(E.sel===i)return;E.sel=i;E.selT=now;E.brilho[i]=now;fala(i);clearTimeout(relogio);relogio=setTimeout(()=>{if(E&&E.fase==='gal'&&E.sel===i){if(api)carregaCena(i)}},380);D.note(520+i*50,0,.14,.14,'sine',900+i*60);
  const d=x>o.x?-1:1;voa([lim(x+d*62*o.s,34,W-34),y+66*o.s],largo()?.42:.3,.7)}
 function pintaFog(t,dt){E.vt=Math.min(E.vd,E.vt+dt);const F=E.f;if(E.pa){const k=ease(E.vd?E.vt/E.vd:1),a=E.de,b=E.pa,arco=Math.sin(k*Math.PI);const nx=mix(a.x,b.x,k),ny=mix(a.y,b.y,k)-arco*46;const dx=nx-F.x,dy=ny-F.y;F.x=nx;F.y=ny;F.s=mix(a.s,b.s,k);const alvo=k<.98&&Math.hypot(dx,dy)>.6?lim(Math.atan2(dx,-dy)*57.3,-75,75):0;F.a+=(alvo-F.a)*Math.min(1,dt*9)}
  const mov=E.vt<E.vd;tf('mFog',`translate(${F.x} ${F.y+Math.sin(t*2.6)*(mov?0:6)}) rotate(${F.a+(mov?0:Math.sin(t*1.9)*4)}) scale(${F.s})`);tf('mFF',`scale(${.8+R()*.35} ${(mov?1.15:.42)*(.75+R()*.5)})`)}
@@ -136,7 +138,7 @@ function passo(ms){if(!E)return;const now=ms/1000,dt=Math.min(.05,(ms-ult)/1000)
   if(E.parado>5){const i=E.sel>=0?E.sel:Math.floor(now/2.4)%8,[x,y]=lugar(i),q=now*1.4%1;show('mMao',true);tf('mMao',`translate(${x+8} ${y+20}) scale(${.8-Math.sin(q*TAU)*.08})`);el.mMaoC.setAttribute('r',18+q*34);el.mMaoC.setAttribute('opacity',1-q)}}
  else if(F==='vai'){const [x,y]=lugar(E.alvo);galaxia(now);placa(E.alvo,1-seg(t,0,.3));iris(1-seg(t,.7,1.25),x,y);
   if(E.falhou){para_ronco();E.falhou=false;E.vi=false;el.mVi.style.visibility='hidden';el.mSv.style.visibility='';fecha();const v=vagaFog();E.sel=-1;vai('volta');E.f={x:v[0],y:v[1],s:v[2],a:0};E.pa=null}
-  else if(t>1.3&&pronta!==E.alvo&&!E.falhou){if(!E.vi){E.vi=true;el.mVi.style.visibility='visible';el.mSv.style.visibility='hidden'}}
+  else if(t>1.3&&pronta!==E.alvo&&!E.falhou){if(!E.vi){E.vi=true;el.mVi.style.visibility='visible';el.mSv.style.visibility='hidden';const i=E.alvo;setTimeout(()=>{if(E&&E.fase==='vai'&&E.alvo===i)carregaCena(i)},150)}}
   else if(t>1.3){E.vi=false;el.mVi.style.visibility='hidden';para_ronco(1.3);el.mSv.style.visibility='';chama('som_capa',100);medeCena(E.alvo);const c=FC();E.f={x:-80,y:500,s:c[2]*.7,a:60};voa(c,c[2],1.5);show('mGal',false);show('mLuC',true);C.x=0;C.pan=C.mx>40?1:0;E.parado=0;vai('cena');D.X.desce?.()}}
  else if(F==='cena'){const l=LC(),c=FC();placa(0,0);iris(seg(t,0,.7),W/2,400);tf('mLuC',`translate(${l[0]} ${l[1]+Math.sin(now*1.4)*4}) rotate(${Math.sin(now)*6}) scale(${l[2]*mola(Math.max(0,t-.6))*(1+.05*Math.sin(now*3))+.001})`);
   if(C.pan){const k=ease(seg(t,.8,4.8));C.x=C.mx*(k<.5?k*2:mix(1,.5,(k-.5)*2));poeCam();if(t>4.8)C.pan=0}
@@ -163,5 +165,5 @@ function toca(X,Y){const k=innerHeight/800,x=X/k,y=Y/k,now=performance.now()/100
   if(Math.abs(x-c[0])<105*c[2]+10&&y>c[1]-350*c[2]-8){D.X.vai();D.X.motor(1.2);D.X.sobe();E.rumo='mundos';voa([c[0],-260],c[2],1);vai('sobe')}
   else if(perto(l,Math.max(54,100*l[2]+10))){D.X.vai();D.X.motor(1.2);E.rumo='lua';voa(l,.05,.95);vai('sobe')}
   else clicaCena(X,Y)}}
-return{prepara,comeca,aquece:()=>{if(raiz)aquece().catch(()=>{})},esquece:()=>{if(!E)desliga()},get ativa(){return!!E},get _(){return{E,C,lugar,luaP,FC,LC,ORB,get P(){return P},get pronta(){return pronta},clicaCena}}}
+return{prepara,comeca,esquece:()=>{if(!E)desliga()},get ativa(){return!!E},get _(){return{E,C,lugar,luaP,FC,LC,ORB,get P(){return P},get pronta(){return pronta},clicaCena}}}
 })();
